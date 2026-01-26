@@ -1,0 +1,55 @@
+# Curlee Syntax Principles (AI-Native)
+
+These principles constrain syntax design so Curlee remains unambiguous and LLM-friendly.
+
+The concrete MVP syntax is defined in docs/SYNTAX.md.
+
+---
+
+## 1) Unambiguous structure
+
+- No indentation-sensitive parsing.
+- Blocks must be explicitly delimited (e.g., `{ ... }`).
+- Statements use explicit terminators where needed (e.g., `;`) to aid recovery.
+
+---
+
+## 2) Token efficiency (without magic)
+
+- Prefer short, consistent keywords over dense symbolic syntax.
+- Avoid constructs that are easy to hallucinate (implicit terminators, significant whitespace).
+
+---
+
+## 3) Verification constructs are first-class
+
+- Contracts:
+  - `requires <pred>`
+  - `ensures <pred>`
+- Refinements:
+  - `where <pred>`
+
+If these constructs appear, they must be parsed with stable spans and either:
+
+- lowered into the solver fragment (docs/VERIFICATION_SCOPE.md), or
+- rejected with a diagnostic (no silent weakening).
+
+---
+
+## 4) Explicit unsafe/effects boundaries
+
+- Any capability-bearing or foreign-function action must be explicit.
+- Future reserved keywords: `unsafe`, `cap`, `import`.
+
+---
+
+## 5) Error recovery is a requirement
+
+- Grammar should allow synchronization points (`;`, `}`) so the parser can emit multiple diagnostics.
+
+---
+
+## 6) Non-goals
+
+- No “clever” syntax that sacrifices tooling predictability.
+- No implicit coercions that make verification ambiguous.
