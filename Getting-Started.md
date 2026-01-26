@@ -39,6 +39,12 @@ These are real, current fixtures in this repo:
 # Demonstrates a failed requires with a counterexample/model
 ./build/linux-debug/curlee check tests/fixtures/check_requires_divide.curlee
 
+# Demonstrates a failed ensures at return with a counterexample/model
+./build/linux-debug/curlee check tests/fixtures/check_ensures_fail.curlee
+
+# `run` is verification-gated: this should fail with the same diagnostic
+./build/linux-debug/curlee run tests/fixtures/check_ensures_fail.curlee
+
 # Demonstrates refinement reasoning
 ./build/linux-debug/curlee check tests/fixtures/check_refinement_implies.curlee
 
