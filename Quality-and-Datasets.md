@@ -10,7 +10,7 @@ This document defines the quality harness, dataset versioning, and stable/unstab
 
 ## Correct samples dataset
 
-- `tests/correct_samples/` contains verified programs generated deterministically.
+- `tests/correct_samples/` contains verified programs generated deterministically (see [[Glossary]]).
 - The generator is `scripts/generate_correct_samples.py`.
 - The dataset is exported to `training_data.txt` for downstream RAG/training use.
 

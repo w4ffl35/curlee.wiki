@@ -38,10 +38,10 @@ New here? See [[Glossary]] for project terms (fuel, golden tests, spans, etc.).
 These are real, current fixtures in this repo:
 
 ```bash
-# Demonstrates a failed requires with a counterexample/model
+# Demonstrates a failed requires with a model / counterexample
 ./build/linux-debug/curlee check tests/fixtures/check_requires_divide.curlee
 
-# Demonstrates a failed ensures at return with a counterexample/model
+# Demonstrates a failed ensures at return with a model / counterexample
 ./build/linux-debug/curlee check tests/fixtures/check_ensures_fail.curlee
 
 # `run` is verification-gated: this should fail with the same diagnostic

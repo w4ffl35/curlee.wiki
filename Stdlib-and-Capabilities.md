@@ -1,7 +1,7 @@
 # Curlee stdlib + builtins (MVP design)
 
 This document defines the MVP boundary between **builtins** and **stdlib modules**, and shows
-how capability-bearing APIs work without ambient authority.
+how capability-bearing APIs work without ambient authority (see [[Glossary]]).
 
 ## Goals
 

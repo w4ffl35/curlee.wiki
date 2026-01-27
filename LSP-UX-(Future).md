@@ -5,7 +5,7 @@ This document specifies UX goals for LSP enhancements beyond the MVP.
 ## Goals
 
 - Surface contract/refinement expectations at call sites.
-- Surface solver counterexamples/models when verification fails.
+- Surface solver models / counterexamples when verification fails.
 - Keep diagnostics actionable and span-accurate.
 
 ## Contract/refinement hints at call sites
@@ -24,7 +24,7 @@ requires denominator != 0
 ensures result * denominator == numerator
 ```
 
-## Counterexample/model surfacing
+## Model / counterexample surfacing
 
 **When:** On verification failures (diagnostics).
 

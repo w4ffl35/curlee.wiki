@@ -31,6 +31,8 @@ The concrete MVP syntax is defined in docs/SYNTAX.md.
 
 If these constructs appear, they must be parsed with stable spans and either:
 
+(See [[Glossary]] for spans, contracts, and refinements.)
+
 - lowered into the solver fragment (docs/VERIFICATION_SCOPE.md), or
 - rejected with a diagnostic (no silent weakening).
 
@@ -38,7 +40,7 @@ If these constructs appear, they must be parsed with stable spans and either:
 
 ## 4) Explicit unsafe/effects boundaries
 
-- Any capability-bearing or foreign-function action must be explicit.
+- Any capability-bearing or foreign-function action must be explicit (see [[Glossary]]).
 - Future reserved keywords: `unsafe`, `cap`, `import`.
 
 ---

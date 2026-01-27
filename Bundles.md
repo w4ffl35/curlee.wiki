@@ -1,6 +1,6 @@
 # Curlee Bundles (Proof-Carrying Artifacts)
 
-Curlee bundles package executable bytecode together with a manifest that captures the *verifiable* claims used to gate execution.
+Curlee bundles package executable bytecode together with a manifest that captures the *verifiable* claims used to gate execution (see [[Glossary]] for bundle/manifest, capabilities, and fuel).
 
 Bundles are designed to be **portable, deterministic, and re-verifiable**. A consumer never trusts a bundle blindly; it **re-checks the manifest and bytecode hash** before running.
 

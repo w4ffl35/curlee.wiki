@@ -13,8 +13,8 @@ The MVP is intentionally conservative: we only support a **small, decidable** lo
 MVP verification should:
 
 - Reject obvious unsafe/invalid calls (e.g. `divide(10, 0)` when `divide` requires `denominator != 0`).
-- Support **function contracts** (`requires` / `ensures`) and **refinements** (`where`) as machine-checkable facts.
-- Produce actionable diagnostics (point to contract, show counterexample/model when available).
+- Support **function contracts** (`requires` / `ensures`) and **refinements** (`where`) as machine-checkable facts (see [[Glossary]]).
+- Produce actionable diagnostics (point to contract, show model / counterexample when available).
 - Be deterministic and fast enough to run on every edit.
 - Never guess: if a contract/refinement cannot be interpreted within scope, compilation fails with a clear diagnostic.
 
@@ -148,7 +148,7 @@ $$ F \Rightarrow R $$
 Implementation check:
 
 - Ask Z3 if $F \wedge \neg R$ is satisfiable.
-  - If SAT: there exists a counterexample → reject with diagnostic + model.
+  - If SAT: there exists a model / counterexample → reject with diagnostic + model.
   - If UNSAT: obligation holds → call allowed.
 
 ### 5.3 Return rule (ensures)
@@ -191,9 +191,9 @@ This is enough for early contract demos but will reject many provable programs.
 
 When a proof obligation fails, diagnostics should include:
 
-- Primary span: the call site or return expression.
+- Primary span (see [[Glossary]]): the call site or return expression.
 - Note span: the contract clause (`requires` / `ensures`) that failed.
-- Optional: a small counterexample/model rendered in terms of Curlee variables.
+- Optional: a small model / counterexample rendered in terms of Curlee variables.
 
 ---
 
@@ -201,7 +201,7 @@ When a proof obligation fails, diagnostics should include:
 
 For “proof-carrying tasks”, we eventually want to ship:
 
-- a bundle: bytecode + manifest + declared capabilities + build hash
+- a bundle: bytecode + manifest + declared capabilities + build hash (see [[Glossary]])
 - verification metadata sufficient for a remote agent to re-check
 
 MVP does not require Z3 proof certificates; it requires the receiver to re-run verification deterministically.
@@ -212,7 +212,7 @@ MVP does not require Z3 proof certificates; it requires the receiver to re-run v
 
 Add tests that demonstrate:
 
-- Call-site requires failure with a model:
+- Call-site requires failure with a model / counterexample:
   - `divide(10, 0)` rejected.
 - Simple refinement propagation:
   - `x: Int where x > 0` allows a call requiring `x != 0`.

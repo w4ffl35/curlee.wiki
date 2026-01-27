@@ -1,4 +1,3 @@
-````markdown
 # Glossary
 
 This glossary defines common terms used throughout Curlee’s codebase, tests, and documentation.
@@ -73,4 +72,3 @@ The *manifest* is the metadata portion, which can include:
 - optional proof/claim identifiers
 
 The loader treats the manifest as authoritative and re-checks it before execution.
-````

@@ -44,4 +44,4 @@ Configure your editor to launch the executable above as an LSP server.
    {"jsonrpc":"2.0","id":2,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///tmp/test.curlee"},"position":{"line":0,"character":20}}}
    ```
 
-You should receive JSON-RPC responses with capability info, diagnostics, and hover content.
+You should receive JSON-RPC responses with capability info (see [[Glossary]]), diagnostics, and hover content.
