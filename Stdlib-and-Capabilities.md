@@ -15,13 +15,14 @@ how capability-bearing APIs work without ambient authority (see [[Glossary]]).
 
 Builtins are minimal, hard-coded operations needed to bootstrap the language:
 
-- `print(...)` (temporary builtin for MVP demos)
-- string concatenation semantics (define now, implement later)
+- `print(expr)` (MVP builtin; see capability gating below)
+- string concatenation via `String + String`
 - arithmetic ops (`+`, `-`, `*`, comparisons)
 
 **Rules:**
 
-- Builtins are **not** allowed to perform ambient I/O unless explicitly passed a capability.
+- Builtins must not have ambient authority. If a builtin triggers an effect (like stdout), the
+  VM/runner enforces an explicit capability check.
 - Builtins should be deterministic and side-effect free by default.
 
 ### Stdlib modules (imported)
@@ -56,10 +57,18 @@ Notes:
 - Capabilities are **not** constructible in user code.
 - The host/runner supplies capabilities explicitly at entry points.
 
+### Current MVP behavior (implemented)
+
+- The VM `Print` instruction is gated by the `io:stdout` capability.
+- The CLI/runner grants capabilities explicitly (e.g. `curlee run --cap io:stdout ...`).
+- `print(expr)` compiles to `Print` and returns `Unit`.
+
 ## Module format + loading (MVP)
 
-- Modules are resolved using `import` (see wiki/Modules-and-Imports.md).
-- Stdlib modules live under a fixed root (e.g. `<repo>/stdlib/` or an installed path).
+- Modules are resolved using `import` (see [[Modules-and-Imports]]).
+- Deterministic, local-only resolution: imports resolve relative to the entry source file /
+  entry directory (no implicit stdlib search path yet).
+- Import cycles are rejected.
 - No network access or dynamic resolution.
 
 ## String concatenation policy (MVP)
@@ -70,5 +79,7 @@ Notes:
 
 ## Status
 
-- This is a design-only milestone.
-- Implementation will follow in later issues.
+- Implemented:
+  - `print(expr)` as a builtin that emits `Print` (capability-gated by `io:stdout`).
+  - string literals in the emitter (minimal escape decoding).
+  - `String + String` concatenation.
