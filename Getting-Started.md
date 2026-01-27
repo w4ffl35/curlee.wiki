@@ -31,6 +31,8 @@ cmake --build --preset linux-debug
 ./build/linux-debug/curlee run path/to/file.curlee
 ```
 
+New here? See [[Glossary]] for project terms (fuel, golden tests, spans, etc.).
+
 ## MVP proof (manual demo)
 
 These are real, current fixtures in this repo:

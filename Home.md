@@ -31,6 +31,7 @@ cmake --build --preset linux-debug
 ## Start here
 
 - [[Getting Started]]
+- [[Glossary]]
 - [[Language Syntax]]
 - [[Verification Scope]]
 - [[Running Programs]]
