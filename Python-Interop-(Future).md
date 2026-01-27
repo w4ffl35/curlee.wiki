@@ -84,7 +84,8 @@ Tradeoffs:
 ## Integration plan (minimal spike)
 
 1. Add a dedicated helper process (e.g. `curlee_python_runner`) invoked by the VM opcode.
-2. Define a tiny request/response protocol over stdin/stdout (JSON lines is acceptable) for `module`, `function`, and a minimal `args` encoding.
+2. Define a tiny request/response protocol over stdin/stdout (JSON Lines) for `module`, `function`, and a minimal `args` encoding.
+  - See: [Python-Runner-Protocol.md](Python-Runner-Protocol.md)
 3. Launch controls (best-effort isolation):
    - set `PYTHONHASHSEED=0`
    - run Python in isolated mode (`-I`) and (optionally) no-site (`-S`) if compatible
