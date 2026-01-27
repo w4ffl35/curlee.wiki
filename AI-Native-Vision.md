@@ -49,7 +49,7 @@ Curlee syntax should be easy for LLMs to generate *and* for tooling to parse.
 - Explicit block delimiters.
 - Prefer small, explicit keywords over magical punctuation.
 
-See docs/SYNTAX_PRINCIPLES.md.
+See wiki/Syntax-Principles.md.
 
 ---
 

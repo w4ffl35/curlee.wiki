@@ -2,7 +2,7 @@
 
 These principles constrain syntax design so Curlee remains unambiguous and LLM-friendly.
 
-The concrete MVP syntax is defined in docs/SYNTAX.md.
+The concrete MVP syntax is defined in wiki/Language-Syntax.md.
 
 ---
 

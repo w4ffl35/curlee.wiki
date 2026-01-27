@@ -58,7 +58,7 @@ Notes:
 
 ## Module format + loading (MVP)
 
-- Modules are resolved using `import` (see docs/MODULES.md).
+- Modules are resolved using `import` (see wiki/Modules-and-Imports.md).
 - Stdlib modules live under a fixed root (e.g. `<repo>/stdlib/` or an installed path).
 - No network access or dynamic resolution.
 

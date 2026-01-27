@@ -9,7 +9,7 @@ Design goals:
 - Error recovery-friendly (statement terminators + block delimiters).
 - Contracts/refinements are first-class and always either verified (within scope) or rejected (no silent weakening).
 
-Principles are in docs/SYNTAX_PRINCIPLES.md.
+Principles are in wiki/Syntax-Principles.md.
 
 ---
 
