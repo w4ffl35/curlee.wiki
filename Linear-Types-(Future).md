@@ -44,4 +44,4 @@ fn close(file: File, fs: cap std.fs) -> cap std.fs {
 ## Status
 
 - Design-only milestone.
-- Requires updates to docs/VERIFICATION_SCOPE.md before implementation.
+- Requires updates to wiki/Verification-Scope.md before implementation.

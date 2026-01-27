@@ -21,7 +21,7 @@ Curlee’s core differentiator is not syntax polish: it is **verification + sove
   - `where` refinements
 - The compiler must refuse execution when obligations cannot be proven.
 
-The MVP verification fragment is defined in docs/VERIFICATION_SCOPE.md.
+The MVP verification fragment is defined in wiki/Verification-Scope.md.
 
 ---
 

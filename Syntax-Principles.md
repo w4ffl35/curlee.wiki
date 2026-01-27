@@ -33,7 +33,7 @@ If these constructs appear, they must be parsed with stable spans and either:
 
 (See [[Glossary]] for spans, contracts, and refinements.)
 
-- lowered into the solver fragment (docs/VERIFICATION_SCOPE.md), or
+- lowered into the solver fragment (wiki/Verification-Scope.md), or
 - rejected with a diagnostic (no silent weakening).
 
 ---

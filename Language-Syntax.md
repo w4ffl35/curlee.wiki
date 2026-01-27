@@ -86,7 +86,7 @@ Rules:
   - `ensures <pred>;`
 - `result` is reserved inside `ensures` and refers to the returned value.
 
-If a predicate uses constructs outside docs/VERIFICATION_SCOPE.md, compilation fails with a clear diagnostic.
+If a predicate uses constructs outside wiki/Verification-Scope.md, compilation fails with a clear diagnostic.
 
 ---
 
@@ -122,7 +122,7 @@ Expressions include:
 - boolean connectives: `&&`, `||`
 - calls: `callee(args...)`
 
-Note: verification predicates are parsed from expression syntax but are restricted by docs/VERIFICATION_SCOPE.md.
+Note: verification predicates are parsed from expression syntax but are restricted by wiki/Verification-Scope.md.
 
 ---
 
