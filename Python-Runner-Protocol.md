@@ -82,7 +82,10 @@ Fields:
 
 - `protocol_version` (int, required): must be `1`.
 - `id` (string, required): opaque identifier chosen by the VM; echoed in the response.
-- `op` (string, required): currently only `"call"`.
+- `op` (string, required): operation name.
+  - `"call"`: execute a Python function call.
+  - `"handshake"`: protocol smoke-test (no-op), useful for CI.
+  - `"echo"`: deterministic echo, useful for protocol tests.
 - `limits` (object, optional): best-effort limits the runner should enforce.
   - `wall_ms` (int, optional): wall-clock timeout.
   - `cpu_ms` (int, optional): CPU time limit (best-effort; may be unsupported on some platforms).
@@ -99,6 +102,34 @@ Argument encoding (MVP):
 - `args` elements are JSON values.
 - For MVP, the VM should send only strings/ints/bools and arrays of those.
 - The runner must reject unsupported argument shapes with a structured `invalid_request` error.
+
+### `handshake` operation (v1)
+
+`handshake` is a minimal request used to validate that the runner can parse requests and that the
+`protocol_version` is supported.
+
+```json
+{
+  "protocol_version": 1,
+  "id": "t1",
+  "op": "handshake"
+}
+```
+
+### `echo` operation (v1)
+
+`echo` is a deterministic operation used by tests to validate request/response plumbing.
+
+```json
+{
+  "protocol_version": 1,
+  "id": "t2",
+  "op": "echo",
+  "echo": {"value": "hi"}
+}
+```
+
+For v1, `echo.value` must be a string.
 
 ## Response schema (v1)
 
