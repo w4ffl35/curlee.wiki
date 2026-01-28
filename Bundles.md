@@ -1,8 +1,8 @@
-# Curlee Bundles (Proof-Carrying Artifacts)
+# Curlee Bundles (Manifest-Carrying Artifacts)
 
-Curlee bundles package executable bytecode together with a manifest that captures the *verifiable* claims used to gate execution (see [[Glossary]] for bundle/manifest, capabilities, and fuel).
+Curlee bundles package a **manifest** plus a **bytecode payload** into a single portable artifact.
 
-Bundles are designed to be **portable, deterministic, and re-verifiable**. A consumer never trusts a bundle blindly; it **re-checks the manifest and bytecode hash** before running.
+MVP note: today, `curlee run --bundle ...` uses the bundle primarily as a **policy input** (capabilities + import pins) while still compiling the provided source entry file. The bytecode payload is validated when the bundle is loaded, but it is not yet the execution source-of-truth for `curlee run`.
 
 ---
 
@@ -34,7 +34,8 @@ bytecode=<base64 bytecode>
   - Import pins (`path:hash`) used to forbid dynamic resolution.
   - Every imported module is pinned to an expected hash.
 - `proof`
-  - Optional proof or claim reference (e.g., a solver certificate).
+  - Optional proof or claim reference (placeholder in MVP).
+  - In MVP, this field is informational and not consumed by the runtime.
 - `bytecode`
   - Base64-encoded bytecode payload.
 
@@ -46,12 +47,21 @@ Curlee separates **proof obligations** from **runtime enforcement**:
 
 - **Proven** (compile/verification time):
   - Contract obligations (`requires` / `ensures`) are discharged against the declared logic fragment.
-  - Bundles may carry a proof reference in `proof` (optional in MVP).
+  - A program that cannot be proven within the supported fragment is rejected.
 
 - **Enforced** (runtime / loader):
-  - **Capabilities**: execution is permitted only with the declared capability set.
-  - **Fuel**: execution is resource-bounded and deterministic.
-  - **Import pins**: in verified mode, module resolution must match the pinned hashes; dynamic resolution is forbidden.
+  - **Bundle integrity**: `version`, `bytecode_hash`, and `bytecode` are validated when the bundle is loaded.
+  - **Capabilities**: in bundle mode, the manifest capability set must be granted at runtime.
+  - **Import pins**: in bundle mode, module resolution must match the pinned hashes; dynamic resolution is forbidden.
+  - **Fuel**: execution is resource-bounded and deterministic (today the CLI uses a fixed fuel budget; see [[Running Programs]]).
+
+### Manifest fields → enforcement mapping (v1)
+
+- `version`: enforced by the bundle loader (`read_bundle` rejects unsupported versions).
+- `bytecode_hash` + `bytecode`: enforced by the bundle loader (hash mismatch / invalid base64 hard-error).
+- `capabilities`: enforced by `curlee run --bundle` (missing required capability hard-error).
+- `imports`: enforced by `curlee run --bundle` during import resolution (unpinned or mismatched pins hard-error).
+- `proof`: not enforced in MVP (reserved for future proof-carrying workflows).
 
 ---
 
