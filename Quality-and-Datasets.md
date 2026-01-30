@@ -53,6 +53,21 @@ Curlee includes an optional lexer fuzz target intended for deterministic, capabi
 
 If you are not using Clang/libFuzzer, the target builds as a standalone harness that accepts a single input file path.
 
+### Regression fixtures (no fuzzer required)
+
+When fuzzing finds a crash, commit the minimized repro input so it runs in CI as a normal unit test.
+
+- Save the repro input under:
+  - `tests/fuzz_regressions/lexer/` for lexer crashes
+  - `tests/fuzz_regressions/parser/` for parser crashes
+- Prefer small, descriptive filenames (e.g., `unterminated_string.curlee`, `weird_unicode.bin`).
+- Run the regression harness locally:
+  ```bash
+  cmake --preset linux-debug
+  cmake --build --preset linux-debug
+  ctest --preset linux-debug -R '^curlee_fuzz_regression_tests$' --output-on-failure
+  ```
+
 ## Versioning policy
 
 - Dataset versions increment when:
