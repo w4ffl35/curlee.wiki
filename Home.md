@@ -49,4 +49,5 @@ cmake --build --preset linux-debug
 - [[LSP UX (Future)]]
 - [[Ontology (Future)]]
 - [[Tensor IR (Future)]]
+- [[Structured Data (Future)]]
 - [[Linear Types (Future)]]
