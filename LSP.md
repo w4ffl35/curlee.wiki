@@ -1,6 +1,11 @@
 # Curlee LSP (MVP)
 
-Curlee ships a minimal Language Server Protocol (LSP) server for diagnostics, go-to-definition, and hover types.
+Curlee ships a minimal Language Server Protocol (LSP) server for diagnostics, go-to-definition, and hover.
+
+## Hover behavior
+
+- Hovering an expression shows its inferred type.
+- Hovering a function call shows the callee signature, its `requires` clauses, parameter refinements, and a short obligations summary (instantiated at the call site when possible).
 
 ## Build
 
@@ -37,7 +42,7 @@ Configure your editor to launch the executable above as an LSP server.
 
    {"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///tmp/test.curlee","text":"fn main() { return 1 + 2; }"}}}
    ```
-4. Request hover types:
+4. Request hover:
    ```
    Content-Length: 136
 
