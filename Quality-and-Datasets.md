@@ -31,6 +31,26 @@ This document defines the quality harness, dataset versioning, and stable/unstab
   ```
 - The harness reports average time across runs.
 
+## Fuzzing (optional)
+
+Curlee includes an optional lexer fuzz target intended for deterministic, capability-safe fuzzing.
+
+- Configure/build:
+  ```bash
+  CC=clang CXX=clang++ cmake --preset linux-debug -DCURLEE_ENABLE_FUZZING=ON
+  cmake --build --preset linux-debug --target curlee_lexer_fuzz
+  ```
+- Run (libFuzzer):
+  ```bash
+  ./build/linux-debug/curlee_lexer_fuzz -seed=1 -runs=10000 -max_len=4096 -artifact_prefix=/tmp/curlee-lexer-fuzz/
+  ```
+- Reproduce a crash from a saved input:
+  ```bash
+  ./build/linux-debug/curlee_lexer_fuzz /tmp/curlee-lexer-fuzz/crash-*
+  ```
+
+If you are not using Clang/libFuzzer, the target builds as a standalone harness that accepts a single input file path.
+
 ## Versioning policy
 
 - Dataset versions increment when:
