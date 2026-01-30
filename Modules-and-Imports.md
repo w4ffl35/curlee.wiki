@@ -44,3 +44,121 @@ This is the minimal intended behavior; later TODO items will turn it on.
 - Version solving
 - Incremental compilation
 - Cyclic dependency handling beyond clear diagnostics
+
+---
+
+# Post-MVP: package layout conventions
+
+This section specifies **deterministic** package layout conventions so that different tools
+(CLI, LSP, tests) agree on module-to-file mapping.
+
+## Import roots
+
+Resolution should use an explicit, ordered list of import roots.
+
+- An import root is a directory path supplied explicitly (e.g. via CLI flags) or derived via a
+  deterministic rule.
+- The same module path must resolve to the same file for the same set/order of import roots.
+- Import roots must be treated as **read-only inputs** to compilation.
+
+### MVP-compatible default root rule
+
+For compatibility with current behavior, a minimal deterministic rule is:
+
+- The directory of the importing file is always considered an import root for that file.
+
+Additional roots (e.g. project root, CLI entry file directory) must be specified by an explicit,
+deterministic rule (preferably a CLI flag) rather than by heuristics.
+
+## Module-to-file mapping
+
+Within an import root, `import foo.bar;` maps to:
+
+- `<root>/foo/bar.curlee`
+
+Rules:
+
+- Module path segments map to path segments.
+- The file extension is always `.curlee`.
+- No implicit `index.curlee` rule unless explicitly introduced.
+- No implicit case conversions.
+- No probing multiple extensions.
+- No network access.
+
+## Collision and shadowing
+
+If multiple import roots contain a matching module file:
+
+- The first import root in the ordered list wins.
+- The compiler should emit a diagnostic if a later root would also match, because this is a
+  footgun for reproducibility across environments.
+
+---
+
+# Post-MVP: incremental compilation boundaries
+
+This section defines incremental compilation boundaries at the conceptual level, without
+committing to a particular cache format.
+
+## Boundary definition
+
+An incremental compilation boundary is the smallest unit that can be cached and reused without
+changing compilation results.
+
+For Curlee, the natural boundary is a **module file** plus the compiler configuration that affects
+its meaning.
+
+### Cache key (must be deterministic)
+
+At minimum, the cache key for a module should include:
+
+- Canonical module file path (as resolved through import roots)
+- Content hash of the module file
+- Compiler version (or an internal schema/version for cached artifacts)
+- Relevant compiler options that affect parsing/resolution/typechecking/verification/codegen
+- Import root list and ordering (or a hash of it)
+
+If any key component changes, the cached results for that module are invalid.
+
+## What can be cached
+
+Candidate cache layers (each layer depends on the previous ones):
+
+- Lexed token stream
+- Parsed AST
+- Resolved names (module exports + imports)
+- Typed IR / type inference results
+- Verification obligations (and solver results, if sound to cache)
+- Lowered bytecode / VM program image
+
+## Invalidation model
+
+Incremental compilation must be correct under changes to any transitive dependency.
+
+- If a module changes, any importer whose semantics depends on the changed module must be
+  invalidated.
+- A conservative approach is acceptable: invalidate the entire reverse-dependency slice.
+- The dependency graph must be derived deterministically from source and import roots.
+
+## Determinism constraints
+
+Incremental compilation must not introduce ambient nondeterminism:
+
+- Do not use wall-clock timestamps in cache keys.
+- Do not depend on environment variables unless they are explicit compiler inputs.
+- Ensure stable ordering (imports, filesystem listings, diagnostics) via explicit sorting.
+
+---
+
+# Design gate (no implementation before this is satisfied)
+
+This issue is design/documentation only. Before implementing non-trivial module search paths or
+incremental compilation, the project must add a hard gate so we do not drift into ad-hoc behavior.
+
+Minimum gate:
+
+- Add golden/unit tests that lock module-to-file mapping (including multiple import roots and
+  collision diagnostics).
+- Add tests that lock cache invalidation behavior for simple dependency graphs.
+- Define the exact CLI surface for import roots (flags) and ensure LSP uses the same rule.
+- Document any new rules here before they ship.
