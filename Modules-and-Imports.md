@@ -27,6 +27,45 @@ import foo.bar;
 - The module path is a dotted identifier sequence.
 - A trailing `;` is required.
 
+## Post-MVP: aliasing + qualified references
+
+Import aliasing:
+
+```curlee
+import foo.bar as baz;
+```
+
+- `as <alias>` is optional.
+- If present, `<alias>` introduces a **module qualifier** name that can be used to reference
+  declarations from the imported module.
+- Aliases must be unique in the file’s top-level scope; conflicts are errors.
+
+Qualified references:
+
+```curlee
+import foo.bar;
+import foo.bar as baz;
+
+fn main() -> Unit {
+  // Path-qualified:
+  foo.bar.helper();
+
+  // Alias-qualified:
+  baz.helper();
+  return 0;
+}
+```
+
+Resolver rules (deterministic):
+
+- A dot-chain expression like `a.b.c` is treated as a **module-qualified reference** iff the
+  qualifier portion matches an imported module:
+  - alias-qualified: `a` is an alias from `import ... as a;`
+  - path-qualified: `a.b` exactly matches a module path from an `import a.b;`
+- If the qualifier matches an imported module but the final member name does not exist in that
+  module’s exports, the resolver must emit a clear error.
+- Otherwise, dot-chains are treated as normal member access.
+
 ## Intended semantics (when expanded)
 
 This is the minimal intended behavior; later TODO items will turn it on.
