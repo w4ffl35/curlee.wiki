@@ -33,6 +33,7 @@ cmake --build --preset linux-debug
 - [[Getting Started]]
 - [[Glossary]]
 - [[Stability and Supported Fragment]]
+- [[Release Checklist and Versioning]]
 - [[Language Syntax]]
 - [[Verification Scope]]
 - [[Running Programs]]
