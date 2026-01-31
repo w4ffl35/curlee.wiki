@@ -56,8 +56,8 @@ Contracts attach to functions:
 
 ```curlee
 fn divide(numerator: Int, denominator: Int) -> Int
-  requires denominator != 0
-  ensures result * denominator == numerator
+  [ requires denominator != 0;
+    ensures result * denominator == numerator; ]
 {
   return numerator / denominator;
 }
