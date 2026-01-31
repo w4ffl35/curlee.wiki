@@ -54,6 +54,20 @@ These are real, current fixtures in this repo:
 ./build/linux-debug/curlee run tests/fixtures/run_success.curlee
 ```
 
+## Smoke harness (recommended)
+
+For a quick end-to-end confidence loop (build + basic CLI + proof fixtures + a small targeted test run), run:
+
+```bash
+bash scripts/smoke.sh
+```
+
+You can also run both debug + release presets:
+
+```bash
+bash scripts/smoke.sh --both
+```
+
 ## Running tests
 
 ```bash
