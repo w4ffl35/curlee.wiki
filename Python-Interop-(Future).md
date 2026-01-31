@@ -35,6 +35,25 @@ Python execution is treated as an effect requiring an explicit capability token.
 
 Without `python:ffi`, the runtime must refuse to execute any Python interop call.
 
+### Sandboxing (Linux, optional)
+
+Granting `python:ffi` is a large escape hatch: it enables effects that Curlee cannot generally
+verify or reason about.
+
+Curlee therefore supports an *optional* OS sandbox wrapper for the Python runner on Linux.
+
+- Capability name: `python:sandbox`
+- Default: **not granted**
+
+When `python:sandbox` is granted, the VM should invoke the Python runner via an OS sandbox wrapper
+(initially: bubblewrap / `bwrap`) rather than executing the runner directly.
+
+Rules:
+
+- Sandboxing is **opt-in** (explicit capability).
+- If sandboxing is requested but the wrapper cannot be executed, Curlee must fail deterministically
+  (no silent fallback to an unsandboxed execution path).
+
 ## `python_ffi` module boundary
 
 Python interop lives behind a dedicated module boundary so it is easy to audit.
@@ -79,7 +98,10 @@ Rationale:
 Tradeoffs:
 
 - Without OS sandboxing, granting `python:ffi` effectively opts into ambient authority and nondeterminism.
-- Curlee should not pretend Python execution is deterministic; it should be explicitly opted into.
+- Curlee should not pretend Python execution is deterministic.
+
+Decision (current): granting `python:ffi` is an explicit opt-in to nondeterminism.
+If Curlee later adopts a separate nondeterminism gate, this page must be updated.
 
 ## Integration plan (minimal spike)
 
@@ -97,7 +119,7 @@ Tradeoffs:
 
 - Implement the runner and wire it to the VM opcode.
 - Decide whether we split `python:ffi` into refined capabilities (e.g., `python:ffi` + `fs:read`, `net:client`, etc.).
-- Add OS-level sandboxing on Linux behind explicit capabilities.
+- Harden the Linux sandbox profile and decide whether to support an alternate backend (e.g. nsjail).
 - Expand marshaling once structured-data MVP exists.
 
 ## Implementation status
