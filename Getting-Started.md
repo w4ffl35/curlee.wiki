@@ -16,6 +16,30 @@ cmake --preset linux-debug
 cmake --build --preset linux-debug
 ```
 
+## Install from source
+
+Curlee supports installation via CMake.
+
+Default install prefixes (per preset):
+
+- Debug: `./build/linux-debug/install`
+- Release: `./build/linux-release/install`
+
+Example (release):
+
+```bash
+cmake --preset linux-release
+cmake --build --preset linux-release
+cmake --install build/linux-release
+
+# Installed binaries:
+./build/linux-release/install/bin/curlee --help
+./build/linux-release/install/bin/curlee_lsp --help
+```
+
+The preset sets a default install prefix (see `installDir` in `CMakePresets.json`).
+You can override it at install time with `cmake --install build/linux-release --prefix <your-prefix>`.
+
 If you want to force vendored Z3 (instead of system Z3):
 
 ```bash
