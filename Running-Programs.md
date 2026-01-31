@@ -13,7 +13,13 @@ Curlee’s VM is designed to be deterministic (see [[Glossary]]): given the same
 
 Execution is resource-bounded via a **fuel** budget (see [[Glossary]]). When fuel is exhausted, the VM halts deterministically.
 
-Today, the CLI passes a fixed fuel budget when running bytecode.
+By default, the CLI uses a fixed deterministic fuel budget (`10000`) when running bytecode.
+
+You can override it:
+
+`curlee run --fuel <n> <file.curlee>`
+
+If fuel is exhausted, `curlee run` fails with a runtime error message that includes `out of fuel`.
 
 ## Runtime errors and spans
 
