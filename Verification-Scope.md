@@ -171,8 +171,14 @@ If `where` references identifiers other than the refined variable, those must be
 
 ### MVP (simple)
 
-- No path-sensitive reasoning.
-- Facts do not change across `if`/`while` branches (except local `where`).
+- Path sensitivity for `if` and `while` conditions:
+  - `if (cond) { ... } else { ... }`: then-branch assumes `cond`, else-branch assumes `!cond` when `cond` can be lowered to a Bool fact.
+  - `while (cond) { ... }`: the loop body assumes `cond` when `cond` can be lowered to a Bool fact.
+- `while` loops are **opaque** in MVP:
+  - Curlee does not (yet) support explicit loop invariants.
+  - Curlee does not attempt to reason about iteration counts or discover inductive invariants.
+  - Facts learned inside the loop body do not “flow out” after the loop.
+  - Curlee does not attempt to prove termination; ensures are partial-correctness (if the function returns, they must hold).
 
 This is enough for early contract demos but will reject many provable programs.
 
@@ -182,8 +188,8 @@ This is enough for early contract demos but will reject many provable programs.
   - then-branch adds `cond` as a fact
   - else-branch adds `!cond` as a fact
 - Loops:
-  - MVP: require explicit loop invariants (future syntax)
-  - or keep loops opaque and limit what can be proven within them
+  - Add explicit loop invariants (new syntax) and verify them.
+  - Optionally add more precise reasoning about loop exits.
 
 ---
 
