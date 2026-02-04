@@ -41,7 +41,9 @@ If these constructs appear, they must be parsed with stable spans and either:
 ## 4) Explicit unsafe/effects boundaries
 
 - Any capability-bearing or foreign-function action must be explicit (see [[Glossary]]).
-- Future reserved keywords: `unsafe`, `cap`, `import`.
+- Future reserved keywords: `unsafe`, `cap`.
+
+Note: `import` and `as` are part of the MVP syntax (see [[Language Syntax]] and [[Modules and Imports]]).
 
 ---
 

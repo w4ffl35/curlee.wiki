@@ -1,15 +1,19 @@
-# Modules and imports (MVP plan)
+# Modules and imports (MVP)
 
 This document defines the **minimal, deterministic** module/import story for Curlee.
 
 ## Status
 
-- `import ...;` exists as a **reserved syntax** and is parsed.
+- `import ...;` is supported.
 - Parser enforces that **imports must appear before any functions** in a file.
 - Resolver now performs **local, deterministic** resolution:
   - resolves relative to the importing file’s directory
   - expects `<path>.curlee` (e.g., `import foo.bar;` → `foo/bar.curlee`)
   - missing modules produce a diagnostic
+- Optional import aliasing is supported: `import foo.bar as baz;`.
+- Module-qualified references/calls are supported:
+  - `alias.member` for an aliased import
+  - `foo.bar.member` for a path-qualified import
 
 This is intentional: Curlee should not “guess” meaning for unresolved modules.
 
@@ -27,7 +31,7 @@ import foo.bar;
 - The module path is a dotted identifier sequence.
 - A trailing `;` is required.
 
-## Post-MVP: aliasing + qualified references
+## Aliasing + qualified references (MVP)
 
 Import aliasing:
 
@@ -66,9 +70,9 @@ Resolver rules (deterministic):
   module’s exports, the resolver must emit a clear error.
 - Otherwise, dot-chains are treated as normal member access.
 
-## Intended semantics (when expanded)
+## Intended semantics (future expansion)
 
-This is the minimal intended behavior; later TODO items will turn it on.
+This section describes planned expansions while keeping today’s behavior deterministic.
 
 - **Deterministic resolution**: module resolution must not depend on network access or ambient state.
 - **Search paths**: resolution uses an explicit set of import roots (e.g. `--import-root` flags), plus a default root for the current project.

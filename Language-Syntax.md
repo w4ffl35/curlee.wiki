@@ -17,10 +17,34 @@ Principles are in wiki/Syntax-Principles.md.
 
 A Curlee source file is a sequence of items.
 
+- Import declarations: `import ...;`
 - Function declarations: `fn ... { ... }`
 - Top-level `let` declarations (optional in MVP)
 
+Notes:
+
+- `import` declarations must appear before any `fn` declarations.
+
 ---
+
+## 1.5) Imports
+
+Top-level imports only:
+
+```curlee
+import foo;
+import foo.bar;
+import foo.bar as baz;
+```
+
+Rules:
+
+- `import` must appear at the top level.
+- The module path is a dotted identifier sequence.
+- Optional aliasing is supported via `as <alias>`.
+- A trailing `;` is required.
+
+Module resolution rules are specified in [[Modules and Imports]].
 
 ## 2) Blocks and statements
 
@@ -122,6 +146,11 @@ Expressions include:
 - boolean connectives: `&&`, `||`
 - calls: `callee(args...)`
 
+Calls are intentionally restricted in MVP:
+
+- `name(args...)`
+- module-qualified: `alias.name(args...)` or `foo.bar.name(args...)`
+
 Note: verification predicates are parsed from expression syntax but are restricted by wiki/Verification-Scope.md.
 
 ---
@@ -130,7 +159,10 @@ Note: verification predicates are parsed from expression syntax but are restrict
 
 ```ebnf
 program        = { item } ;
-item           = fn_decl | let_decl ";" ;
+item           = import_decl | fn_decl | let_decl ";" ;
+
+import_decl    = "import" module_path [ "as" IDENT ] ";" ;
+module_path    = IDENT { "." IDENT } ;
 
 fn_decl         = "fn" IDENT "(" [ params ] ")" [ "->" type ]
                   [ contract_block ] block ;
@@ -164,7 +196,8 @@ Reserved keywords:
 
 - `fn`, `let`, `if`, `else`, `while`, `return`
 - `requires`, `ensures`, `where`
+- `import`, `as`
 
 Planned/reserved for later (do not assign other meanings):
 
-- `unsafe`, `cap`, `import`
+- `unsafe`, `cap`

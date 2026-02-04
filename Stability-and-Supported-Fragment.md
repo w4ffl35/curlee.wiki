@@ -12,7 +12,7 @@ See [[Language Syntax]] for the full MVP surface syntax.
 
 High-level summary of supported constructs:
 
-- **Items**: `fn` (functions). Top-level `let` is documented but may remain restricted.
+- **Items**: `import` (top-level imports), `fn` (functions). Top-level `let` is documented but may remain restricted.
 - **Statements**: `let`, expression statements, `return`, `if/else`, `while`, blocks `{ ... }`.
 - **Expressions**: literals (`Int`, `Bool`), names, grouping `(...)`, calls, `+ - * /`, comparisons, boolean connectives.
 - **Contracts**: bracketed contract block after a function header:
@@ -53,7 +53,7 @@ The runnable subset is intentionally conservative for MVP:
 
 - **Deterministic VM** with an explicit fuel budget.
 - **Control flow**: `if/else`, `while`.
-- **Calls**: simple calls to named functions are supported in the MVP examples.
+- **Calls**: direct calls are supported (named calls and module-qualified calls). Callee expressions are not first-class.
 
 See [[Running Programs]] for operational details, including fuel.
 
