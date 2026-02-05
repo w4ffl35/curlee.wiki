@@ -2,7 +2,7 @@
 
 Curlee bundles package a **manifest** plus a **bytecode payload** into a single portable artifact.
 
-MVP note: today, `curlee run --bundle ...` uses the bundle primarily as a **policy input** (capabilities + import pins) while still compiling the provided source entry file. The bytecode payload is validated when the bundle is loaded, but it is not yet the execution source-of-truth for `curlee run`.
+v1 semantics: when `curlee run --bundle <file.bundle> <file.curlee>` is used, the **bundle bytecode payload is the execution source-of-truth**. The CLI does **not** recompile `<file.curlee>` to execute it.
 
 ---
 
@@ -14,6 +14,7 @@ Bundles are plain UTF-8 text files with a fixed header and key/value lines.
 CURLEE_BUNDLE_V1
 version=1
 bytecode_hash=<fnv1a64-hex>
+manifest_hash=<fnv1a64-hex>
 capabilities=<capability>,<capability>,...
 imports=<path>:<hash>,<path>:<hash>,...
 proof=<optional proof or claim id>
@@ -27,17 +28,34 @@ bytecode=<base64 bytecode>
 - `bytecode_hash`
   - Deterministic hash of the raw bytecode.
   - Current algorithm: **FNV-1a 64-bit**, hex-encoded (lowercase, 16 chars).
+- `manifest_hash`
+  - Optional integrity hash of the manifest fields (excluding `manifest_hash` itself).
+  - Bundles produced by current tooling include this field; the loader verifies it when present.
 - `capabilities`
   - Declarative list of required capabilities (e.g., `io:stdout`, `net:none`).
   - Execution is capability-scoped; ambient authority is forbidden.
 - `imports`
-  - Import pins (`path:hash`) used to forbid dynamic resolution.
-  - Every imported module is pinned to an expected hash.
+  - Import pins (`path:hash`) are recorded as metadata for reproducibility.
+  - v1 runner note: bundle execution does not perform source-based import resolution; these pins are not consulted by `curlee run --bundle`.
 - `proof`
   - Optional proof or claim reference (placeholder in MVP).
   - In MVP, this field is informational and not consumed by the runtime.
 - `bytecode`
   - Base64-encoded bytecode payload.
+  - v1 payload format: an encoded `vm::Chunk` (see **Chunk Encoding** below).
+
+### Chunk Encoding (v1)
+
+The bundle `bytecode` payload is a stable, little-endian encoding of a VM chunk:
+
+- Magic header: `CURLEE_CHUNK`
+- Chunk format version: `1`
+- `max_locals`
+- `code` bytes
+- `spans` (start/end byte offsets)
+- constant pool (Int/Bool/String/Unit)
+
+This encoding is validated and decoded before execution.
 
 ---
 
@@ -52,15 +70,16 @@ Curlee separates **proof obligations** from **runtime enforcement**:
 - **Enforced** (runtime / loader):
   - **Bundle integrity**: `version`, `bytecode_hash`, and `bytecode` are validated when the bundle is loaded.
   - **Capabilities**: in bundle mode, the manifest capability set must be granted at runtime.
-  - **Import pins**: in bundle mode, module resolution must match the pinned hashes; dynamic resolution is forbidden.
+  - **Import pins**: v1 runner does not consult source text during execution, so pins are not currently enforced by `curlee run --bundle`.
   - **Fuel**: execution is resource-bounded and deterministic (today the CLI uses a fixed fuel budget; see [[Running Programs]]).
 
 ### Manifest fields → enforcement mapping (v1)
 
 - `version`: enforced by the bundle loader (`read_bundle` rejects unsupported versions).
 - `bytecode_hash` + `bytecode`: enforced by the bundle loader (hash mismatch / invalid base64 hard-error).
+- `manifest_hash`: enforced by the bundle loader when present (hash mismatch hard-error).
 - `capabilities`: enforced by `curlee run --bundle` (missing required capability hard-error).
-- `imports`: enforced by `curlee run --bundle` during import resolution (unpinned or mismatched pins hard-error).
+- `imports`: recorded in the manifest for reproducibility; not enforced by `curlee run --bundle` in v1.
 - `proof`: not enforced in MVP (reserved for future proof-carrying workflows).
 
 ---
