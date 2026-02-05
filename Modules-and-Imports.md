@@ -7,9 +7,12 @@ This document defines the **minimal, deterministic** module/import story for Cur
 - `import ...;` is supported.
 - Parser enforces that **imports must appear before any functions** in a file.
 - Resolver now performs **local, deterministic** resolution:
-  - resolves relative to the importing file’s directory
-  - expects `<path>.curlee` (e.g., `import foo.bar;` → `foo/bar.curlee`)
+  - import roots (v1):
+    - the importing file’s directory
+    - the entry file’s directory (only if different)
+  - module-to-file mapping: `import foo.bar;` → `foo/bar.curlee`
   - missing modules produce a diagnostic
+  - ambiguous modules (multiple roots match) are rejected with a diagnostic
 - Optional import aliasing is supported: `import foo.bar as baz;`.
 - Module-qualified references/calls are supported:
   - `alias.member` for an aliased import
@@ -75,11 +78,57 @@ Resolver rules (deterministic):
 This section describes planned expansions while keeping today’s behavior deterministic.
 
 - **Deterministic resolution**: module resolution must not depend on network access or ambient state.
-- **Search paths**: resolution uses an explicit set of import roots (e.g. `--import-root` flags), plus a default root for the current project.
-  - Note: the current resolver behavior is “importing file directory only”. Additional roots (like the CLI entry file directory) should be introduced only via an explicit, deterministic rule.
-- **File mapping**: `import foo.bar;` maps to `foo/bar.curlee` (and/or `foo/bar/index.curlee` if we add that rule later).
+- **Search paths**: v1 uses two deterministic roots (importing directory, then entry directory). Post‑MVP, additional roots must be explicitly specified and must not rely on heuristics.
+- **File mapping**: `import foo.bar;` maps to `foo/bar.curlee` (and/or `foo/bar/index.curlee` only if we explicitly add that rule later).
 - **No dynamic imports**: importing must be static and fully known at `check` time.
 - **No implicit side effects**: importing does not execute code; it only makes declarations available for checking.
+
+## Import resolution algorithm (v1, locked)
+
+This algorithm is used for workspace source runs (`curlee check` / `curlee run` without `--bundle`).
+
+Given:
+
+- the **entry file** path (the file passed on the CLI), and
+- a module import `import a.b.c;` inside some importing file `F`,
+
+Curlee constructs an ordered list of **import roots**:
+
+1. `dir(F)` (the importing file’s directory)
+2. `dir(entry)` (the entry file’s directory), only if it differs from `dir(F)`
+
+For each root, Curlee probes the single mapped path:
+
+- `<root>/a/b/c.curlee`
+
+Rules:
+
+- If **exactly one** root contains the module file, that file is used.
+- If **no** roots contain the module file, Curlee errors with `import not found: 'a.b.c'`.
+- If **multiple** roots contain the module file, Curlee errors with `ambiguous import: 'a.b.c'` and lists each matching path.
+
+This is intentionally strict: Curlee must not “guess” which module you meant.
+
+Debugging:
+
+- If `CURLEE_DEBUG_IMPORTS` is set, the CLI prints each probed path.
+
+## Bundles and imports (v1)
+
+Running a bundle (`curlee run --bundle <file.bundle> <file.curlee>`) does **not** resolve imports from the filesystem.
+
+- Imports are resolved when the bundle is built/checked.
+- The bundle manifest records a deterministic list of **import pins** (`path:hash`) for the sources used to produce the bundled bytecode.
+- At bundle runtime, Curlee executes the bundled bytecode; import roots/search paths are irrelevant.
+
+## Stdlib discovery (v1)
+
+Curlee v1 does not rely on implicit stdlib search paths.
+
+- There is no ambient “stdlib root” that is searched during `import` resolution.
+- Builtins (e.g. capability types, VM intrinsics, `python_ffi` surface) are provided by the compiler/VM rather than by importing stdlib source modules.
+
+If/when we add a source‑level stdlib, it must be discovered via an explicit, deterministic mechanism (e.g. a `--stdlib-root` flag) and be representable in bundles via pins/hashes.
 
 ## Non-goals (MVP)
 
@@ -132,9 +181,7 @@ Rules:
 
 If multiple import roots contain a matching module file:
 
-- The first import root in the ordered list wins.
-- The compiler should emit a diagnostic if a later root would also match, because this is a
-  footgun for reproducibility across environments.
+- This is an error (ambiguous import). Curlee must reject rather than silently choose.
 
 ---
 
