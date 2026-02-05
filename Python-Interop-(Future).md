@@ -30,22 +30,22 @@ Design rules:
 
 Python execution is treated as an effect requiring an explicit capability token.
 
-- Capability name: `python:ffi`
+- Capability name: `python.ffi`
 - Default: **not granted**
 
-Without `python:ffi`, the runtime must refuse to execute any Python interop call.
+Without `python.ffi`, the runtime must refuse to execute any Python interop call.
 
 ### Sandboxing (Linux, optional)
 
-Granting `python:ffi` is a large escape hatch: it enables effects that Curlee cannot generally
+Granting `python.ffi` is a large escape hatch: it enables effects that Curlee cannot generally
 verify or reason about.
 
 Curlee therefore supports an *optional* OS sandbox wrapper for the Python runner on Linux.
 
-- Capability name: `python:sandbox`
+- Capability name: `python.sandbox`
 - Default: **not granted**
 
-When `python:sandbox` is granted, the VM should invoke the Python runner via an OS sandbox wrapper
+When `python.sandbox` is granted, the VM should invoke the Python runner via an OS sandbox wrapper
 (initially: bubblewrap / `bwrap`) rather than executing the runner directly.
 
 Rules:
@@ -93,14 +93,14 @@ Rationale:
 
 - Isolation: a separate process contains crashes/memory corruption.
 - Operational simplicity: no `libpython` ABI/version coupling.
-- Capability story: the runner is invoked only when `python:ffi` is granted.
+- Capability story: the runner is invoked only when `python.ffi` is granted.
 
 Tradeoffs:
 
-- Without OS sandboxing, granting `python:ffi` effectively opts into ambient authority and nondeterminism.
+- Without OS sandboxing, granting `python.ffi` effectively opts into ambient authority and nondeterminism.
 - Curlee should not pretend Python execution is deterministic.
 
-Decision (current): granting `python:ffi` is an explicit opt-in to nondeterminism.
+Decision (current): granting `python.ffi` is an explicit opt-in to nondeterminism.
 If Curlee later adopts a separate nondeterminism gate, this page must be updated.
 
 ## Integration plan (minimal spike)
@@ -113,16 +113,16 @@ If Curlee later adopts a separate nondeterminism gate, this page must be updated
    - run Python in isolated mode (`-I`) and (optionally) no-site (`-S`) if compatible
    - clear environment variables except an explicit allowlist
    - enforce a wall-time limit + output size limit
-4. Decide whether nondeterminism needs its own explicit CLI gate (separate from `python:ffi`) or whether `python:ffi` is sufficient.
+4. Decide whether nondeterminism needs its own explicit CLI gate (separate from `python.ffi`) or whether `python.ffi` is sufficient.
 
 ## Follow-up tasks
 
 - Implement the runner and wire it to the VM opcode.
-- Decide whether we split `python:ffi` into refined capabilities (e.g., `python:ffi` + `fs:read`, `net:client`, etc.).
+- Decide whether we split `python.ffi` into refined capabilities (e.g., `python.ffi` + `fs:read`, `net:client`, etc.).
 - Harden the Linux sandbox profile and decide whether to support an alternate backend (e.g. nsjail).
 - Expand marshaling once structured-data MVP exists.
 
 ## Implementation status
 
-- A stub exists in the interop layer and refuses to run without `python:ffi`.
+- A stub exists in the interop layer and refuses to run without `python.ffi`.
 - Tests should cover missing capability behavior.

@@ -186,7 +186,15 @@ stmt           = let_decl ";"
 return_stmt    = "return" [ expr ] ;
 
 pred           = expr ;
+
+type           = core_type | cap_type | nominal_type ;
+core_type      = "Int" | "Bool" | "String" | "Unit" ;
+cap_type       = "cap" capability_name ;
+capability_name = IDENT { "." IDENT } ;
+nominal_type   = IDENT ;
 ```
+
+Note: capability names must be written without whitespace around `.` (e.g. `cap io.stdout`).
 
 ---
 

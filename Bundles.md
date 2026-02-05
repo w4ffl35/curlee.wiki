@@ -32,7 +32,7 @@ bytecode=<base64 bytecode>
   - Optional integrity hash of the manifest fields (excluding `manifest_hash` itself).
   - Bundles produced by current tooling include this field; the loader verifies it when present.
 - `capabilities`
-  - Declarative list of required capabilities (e.g., `io:stdout`, `net:none`).
+  - Declarative list of required capabilities (e.g., `io.stdout`, `net:none`).
   - Execution is capability-scoped; ambient authority is forbidden.
 - `imports`
   - Import pins (`path:hash`) are recorded as metadata for reproducibility.

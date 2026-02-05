@@ -41,26 +41,75 @@ Stdlib modules are loaded using the same deterministic import rules as user modu
 
 Any effectful API requires a capability value (opaque token) passed explicitly.
 
-Example (intended syntax):
+Example (v1 syntax):
 
 ```curlee
-import std.io;
-
-fn main(io: cap std.io) -> Unit {
-  std.io.print(io, "hello");
+fn main(out: cap io.stdout) -> Unit {
+  print("hello");
+  return;
 }
 ```
 
 Notes:
 
-- `cap std.io` is a capability type.
-- Capabilities are **not** constructible in user code.
-- The host/runner supplies capabilities explicitly at entry points.
+- `cap <name>` is a capability type, where `<name>` is a dotted identifier path like `io.stdout`.
+- Capability values are **not** constructible in user code.
+- The host/runner supplies authority via CLI flags (`curlee run --cap ...`).
+
+## V1 capability model (implemented)
+
+Curlee uses **explicit capability tokens** to prevent ambient authority.
+
+### Syntax
+
+- Capability types are written as `cap <qualified-name>`.
+- Qualified names are dotted identifiers: `io.stdout`, `python.ffi`, `python.sandbox`.
+- Whitespace is not allowed around dots in qualified names (e.g. `cap io. stdout` is rejected).
+
+### Typing rules
+
+- Capability values are opaque and only flow via variables/parameters/returns.
+- Effectful operations require a capability-typed value to be in scope:
+  - `print(expr)` requires a value of type `cap io.stdout`.
+  - `python_ffi.call()` requires a value of type `cap python.ffi`.
+- If a required capability value is not in scope, type checking fails with a precise-span error:
+  - `missing capability value '<cap>' (add a parameter of type cap <cap>)`
+
+### Unsafe boundary
+
+- Python interop is also gated by `unsafe { ... }` at the source level.
+- So `python_ffi.call()` has three gates:
+  1. inside `unsafe { ... }`,
+  2. a `cap python.ffi` value in scope,
+  3. host grant `--cap python.ffi` at runtime.
+
+### Runtime representation
+
+- Capability values are represented as `Unit` at runtime (they carry no data).
+- Runtime authority is enforced by the VM using the host capability set passed in from the CLI.
+
+Entry points:
+
+- The runnable entry point may take capability parameters.
+- `main` parameters are restricted to capability types in runnable code; the runtime synthesizes
+  default capability values for those parameters.
+
+### CLI grants (`curlee run --cap`)
+
+- `curlee run --cap <name>` grants a host capability string exactly matching the capability type
+  name (e.g. `io.stdout`, `python.ffi`).
+- `curlee run` checks required vs granted capabilities before execution and emits an error at the
+  use site when a capability is not granted.
+
+### Bundling
+
+- Bundles declare required capabilities in the manifest (see [[Bundles]]).
+- Bundle execution is rejected deterministically if a required capability is not granted.
 
 ### Current MVP behavior (implemented)
 
-- The VM `Print` instruction is gated by the `io:stdout` capability.
-- The CLI/runner grants capabilities explicitly (e.g. `curlee run --cap io:stdout ...`).
+- The VM `Print` instruction is gated by the `io.stdout` capability.
+- The CLI/runner grants capabilities explicitly (e.g. `curlee run --cap io.stdout ...`).
 - `print(expr)` compiles to `Print` and returns `Unit`.
 
 ## Module format + loading (MVP)
@@ -80,6 +129,6 @@ Notes:
 ## Status
 
 - Implemented:
-  - `print(expr)` as a builtin that emits `Print` (capability-gated by `io:stdout`).
+  - `print(expr)` as a builtin that emits `Print` (capability-gated by `io.stdout`).
   - string literals in the emitter (minimal escape decoding).
   - `String + String` concatenation.

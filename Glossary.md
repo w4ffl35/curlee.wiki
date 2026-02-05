@@ -9,8 +9,8 @@ Curlee’s model is **no ambient authority**: user code can’t access I/O, file
 
 Examples:
 
-- A program can only print if it is given an `io:stdout` capability.
-- A future Python interop surface would require a dedicated `python:ffi` capability.
+- A program can only print if it is given an `io.stdout` capability.
+- A future Python interop surface would require a dedicated `python.ffi` capability.
 
 ## Determinism
 A property that the same inputs produce the same outputs.
