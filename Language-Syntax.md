@@ -153,6 +153,40 @@ Calls are intentionally restricted in MVP:
 
 Note: verification predicates are parsed from expression syntax but are restricted by wiki/Verification-Scope.md.
 
+### 5.1) Enum construction and deconstruction (MVP)
+
+Enums support constructor calls via scoped variant names:
+
+```curlee
+enum Maybe {
+  Some(Int);
+  None;
+}
+
+let x: Maybe = Maybe::Some(1);
+let y: Maybe = Maybe::None();
+```
+
+MVP deconstruction is intentionally minimal and explicit via builtins:
+
+- `variant_is(value, Enum::Variant) -> Bool`
+- `variant_unwrap(value, Enum::Variant) -> T` (payload-bearing variants only)
+
+Example:
+
+```curlee
+if (variant_is(x, Maybe::Some)) {
+  let n: Int = variant_unwrap(x, Maybe::Some);
+  return n;
+}
+```
+
+Typing rules:
+
+- The second argument must be exactly `Enum::Variant`.
+- The first argument must have enum type `Enum`.
+- `variant_unwrap` requires the referenced variant to declare a payload.
+
 ---
 
 ## 6) Minimal grammar sketch (informal)

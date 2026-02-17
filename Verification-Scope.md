@@ -111,6 +111,19 @@ Restrictions (MVP):
 - No division/mod in contracts (unless we decide a safe encoding).
 - No non-linear arithmetic (the moment you allow `x * y` where both are unknown, you’re in QF_NIA).
 
+### 4.4 Enum deconstruction in MVP
+
+Enum values are supported as runtime values and for type checking, with a minimal deconstruction surface:
+
+- `variant_is(value, Enum::Variant) -> Bool`
+- `variant_unwrap(value, Enum::Variant) -> PayloadType`
+
+Scope boundary:
+
+- These operations are expression-level/runtime operations.
+- They do **not** add new quantifiers or pattern-matching logic to the verifier.
+- General pattern matching remains out of scope.
+
 We can support **`k * x`** where `k` is a literal integer and `x` is an Int expression (linear), but we should reject `x * y` when both are symbolic.
 
 ### 4.3 Out-of-scope constructs (hard errors)
