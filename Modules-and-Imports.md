@@ -135,7 +135,7 @@ Running a bundle (`curlee run --bundle <file.bundle> <file.curlee>`) does **not*
 Curlee v1 does not use an implicit ambient stdlib path.
 
 - Source-level stdlib/module lookup is opt-in and explicit via `--stdlib-root` and/or `CURLEE_STDLIB_ROOT`.
-- Builtins (e.g. capability types, VM intrinsics, `python_ffi` surface) are still provided by the compiler/VM.
+- Builtins (e.g. capability types and VM intrinsics) are still provided by the compiler/VM.
 - Any stdlib modules that participate in compilation are represented in bundle manifests through import pins/hashes.
 
 ## Non-goals (MVP)

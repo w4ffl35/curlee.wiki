@@ -36,8 +36,6 @@ Minimal v1 modules (defined):
   - `fn sub1(x: Int) -> Int`
 - `std.io`
   - `fn identity_int(value: Int, out: cap io.stdout) -> Int`
-- `std.python`
-  - `fn call0(p: cap python.ffi) -> Unit`
 
 Reference implementation lives under `stdlib/v1/std/` in the repository.
 
@@ -69,7 +67,7 @@ Curlee uses **explicit capability tokens** to prevent ambient authority.
 ### Syntax
 
 - Capability types are written as `cap <qualified-name>`.
-- Qualified names are dotted identifiers: `io.stdout`, `python.ffi`, `python.sandbox`.
+- Qualified names are dotted identifiers (for example `io.stdout`).
 - Whitespace is not allowed around dots in qualified names (e.g. `cap io. stdout` is rejected).
 
 ### Typing rules
@@ -77,17 +75,8 @@ Curlee uses **explicit capability tokens** to prevent ambient authority.
 - Capability values are opaque and only flow via variables/parameters/returns.
 - Effectful operations require a capability-typed value to be in scope:
   - `print(expr)` requires a value of type `cap io.stdout`.
-  - `python_ffi.call()` requires a value of type `cap python.ffi`.
 - If a required capability value is not in scope, type checking fails with a precise-span error:
   - `missing capability value '<cap>' (add a parameter of type cap <cap>)`
-
-### Unsafe boundary
-
-- Python interop is also gated by `unsafe { ... }` at the source level.
-- So `python_ffi.call()` has three gates:
-  1. inside `unsafe { ... }`,
-  2. a `cap python.ffi` value in scope,
-  3. host grant `--cap python.ffi` at runtime.
 
 ### Runtime representation
 
@@ -103,7 +92,7 @@ Entry points:
 ### CLI grants (`curlee run --cap`)
 
 - `curlee run --cap <name>` grants a host capability string exactly matching the capability type
-  name (e.g. `io.stdout`, `python.ffi`).
+  name (e.g. `io.stdout`).
 - `curlee run` checks required vs granted capabilities before execution and emits an error at the
   use site when a capability is not granted.
 
@@ -130,15 +119,15 @@ fn sub1(x: Int) -> Int
 // std/io.curlee
 fn identity_int(value: Int, out: cap io.stdout) -> Int
 
-// std/python.curlee
-fn call0(p: cap python.ffi) -> Unit
 ```
 
 Safety constraints for these modules:
 
 - `std.io.identity_int` requires explicit `cap io.stdout` in its signature.
-- `std.python.call0` requires explicit `cap python.ffi` and uses `unsafe` for the FFI call.
 - No ambient capabilities are introduced by stdlib imports.
+
+Python interop is de-scoped from v1 surface and documented as future work in
+[[Python Interop (Future)]].
 
 ## Module format + loading (MVP)
 

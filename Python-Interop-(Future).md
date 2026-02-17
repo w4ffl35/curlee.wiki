@@ -1,6 +1,9 @@
 # Python Interop (Future)
 
-Status: **planned**. Any Python interoperability must remain explicitly unsafe and capability-gated.
+Status: **future / post-v1**.
+
+Current v1 policy: `python_ffi.*` is not part of the supported language surface and is rejected at
+check/compile time.
 
 Curlee is verification-first and capability-based. Python interoperability must not introduce ambient authority (file/network/system access) or non-determinism unless the user explicitly opts in.
 
@@ -124,5 +127,6 @@ If Curlee later adopts a separate nondeterminism gate, this page must be updated
 
 ## Implementation status
 
-- A stub exists in the interop layer and refuses to run without `python.ffi`.
-- Tests should cover missing capability behavior.
+- Public language-level Python interop is intentionally de-scoped from v1.
+- Any future re-introduction must be issue-gated with explicit acceptance criteria for safety,
+  determinism boundaries, diagnostics, and tests.

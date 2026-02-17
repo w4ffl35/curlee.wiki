@@ -33,14 +33,12 @@ Runtime failures include an error message and (when available) a source span (se
 
 ## Interop safety (Python)
 
-Python interop is considered **unsafe** and is treated as an effect boundary.
+Python interop is **not part of the Curlee v1 surface**.
 
-- **Source-level unsafe:** calls like `python_ffi.call(...)` must appear inside an `unsafe { ... }` block.
-- **Runtime capability gate:** execution requires the `python.ffi` capability (e.g. `curlee run --cap python.ffi ...`).
-- **Optional Linux sandboxing:** if the `python.sandbox` capability is granted, Curlee will attempt to execute the python runner inside a Linux sandbox wrapper (currently bubblewrap / `bwrap`).
-	- If sandboxing is requested but the wrapper cannot be executed, Curlee fails deterministically (no silent fallback to unsandboxed execution).
+- Source usage of `python_ffi.*` is rejected at compile/check time with a deterministic diagnostic.
+- There is no supported `curlee run` path for Python execution in v1.
 
-Details of the python runner wire protocol live in [[Python Runner Protocol]].
+Design notes and post-v1 direction remain documented in [[Python Interop (Future)]].
 
 ## Notes
 
