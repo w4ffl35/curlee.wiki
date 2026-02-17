@@ -76,9 +76,24 @@ ctest --preset linux-debug --output-on-failure
 
 # End-to-end smoke (runs a fast CLI workflow + key goldens)
 bash scripts/smoke.sh --both
+
+# Coverage quality gate (line/function/branch)
+bash scripts/coverage.sh --fail-under 100 --fail-under-branch 100 --fail-under-function 100
 ```
 
-### 3.3 Cut the release
+### 3.3 Tag workflow gate (enforced)
+
+Tag-triggered releases (`v*`) are blocked unless the release preflight passes in GitHub Actions.
+
+The preflight validates:
+
+- `ctest --preset linux-debug --output-on-failure`
+- `bash scripts/smoke.sh --both`
+- `bash scripts/coverage.sh --fail-under 100 --fail-under-branch 100 --fail-under-function 100`
+
+If any preflight step fails, artifact packaging/publication does not run.
+
+### 3.4 Cut the release
 
 - Merge `develop` → `master` via PR.
 - From `master`, create and push the release tag:
@@ -106,6 +121,7 @@ Release notes should include:
   - `cmake --build --preset linux-debug`
   - `ctest --preset linux-debug --output-on-failure`
   - `bash scripts/smoke.sh --both`
+  - `bash scripts/coverage.sh --fail-under 100 --fail-under-branch 100 --fail-under-function 100`
 - **Issues included** (links)
 
 ---
