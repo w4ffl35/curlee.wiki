@@ -1,6 +1,45 @@
-# Curlee LSP (MVP)
+# Curlee LSP (v1 commitments)
 
-Curlee ships a minimal Language Server Protocol (LSP) server for diagnostics, go-to-definition, and hover.
+Curlee ships a minimal Language Server Protocol (LSP) server.
+
+## v1 feature commitments
+
+Curlee v1 explicitly commits to these LSP features:
+
+- `textDocument/publishDiagnostics` (parse/type/resolve diagnostics on open/change)
+- `textDocument/hover`
+- `textDocument/definition`
+
+Capabilities advertised by `initialize` are intentionally minimal and stable for v1:
+
+- `textDocumentSync = 1` (full-document sync)
+- `hoverProvider = true`
+- `definitionProvider = true`
+
+### Out of scope for v1
+
+Curlee v1 does **not** commit to these editor features:
+
+- completion
+- rename
+- semantic tokens
+- code actions
+
+These may be added in a future version, but are not part of the v1 stability promise.
+
+## Formatter stability and compatibility policy (v1)
+
+`curlee fmt` is the supported formatter entrypoint for v1.
+
+v1 policy:
+
+- Formatting output for supported inputs is intended to be stable across v1 patch/minor releases.
+- Formatting is idempotent: formatting an already-formatted file should not change it.
+- `curlee fmt --check` is the compatibility-safe CI mode:
+   - exits non-zero when formatting changes are needed,
+   - exits zero when the file is already in canonical format.
+
+If formatter output needs to change in a user-visible way, that should be treated as a compatibility-affecting change and called out in release notes.
 
 ## Hover behavior
 
