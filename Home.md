@@ -46,6 +46,7 @@ cmake --build --preset linux-debug
 - [[Modules and Imports]]
 - [[Bundles]]
 - [[Quality and Datasets]]
+- [[C++23 Code Quality Standards]]
 - [[Python Interop (Future)]]
 - [[LSP]]
 - [[LSP UX (Future)]]
