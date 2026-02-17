@@ -134,3 +134,60 @@ Curlee can be released as:
 - **With Linux artifacts** (optional): binaries built from the `linux-release` preset
 
 If publishing artifacts, include checksums in the release notes.
+
+---
+
+## 6) Production support matrix
+
+This section defines the **v1 production target support matrix** (what Curlee intends to support
+as a production baseline once exit-alpha criteria are met).
+
+### 6.1 Platforms
+
+- Primary supported host platform (v1 target): Linux x86_64
+- Other platforms/toolchains may work experimentally but are not production-supported unless
+  explicitly added to this matrix.
+
+### 6.2 Toolchain baseline
+
+- CMake: 3.23+
+- C++ compiler: GCC (Ubuntu CI baseline)
+- Build system: Ninja
+- Solver: Z3 via `libz3-dev` (or vendored build where configured)
+
+### 6.3 Release artifact guarantees
+
+For every tagged release (`v*`):
+
+- Source tag is published.
+- Linux release binary artifact is built from `linux-release` preset.
+- Checksums are published (`SHA256SUMS.txt`).
+- Release preflight gate passes before artifact publication:
+  - `ctest --preset linux-debug --output-on-failure`
+  - `bash scripts/smoke.sh --both`
+  - `bash scripts/coverage.sh --fail-under 100 --fail-under-branch 100 --fail-under-function 100`
+
+---
+
+## 7) Exit-alpha criteria
+
+Curlee can move from “production-readiness stabilization” to a non-alpha production declaration
+only when all items below are true:
+
+1. **CI quality gates are enforced and green**
+  - Build/test/smoke/coverage gates pass on default branch.
+  - Workflow contract checks for release and quality gates are present and passing.
+
+2. **Release process is reproducible**
+  - Tag pipeline blocks artifact publication on preflight failure.
+  - Release notes include verification commands and checksums.
+
+3. **Docs and implementation are aligned**
+  - README and wiki support/stability claims match tested behavior.
+  - Drift-sensitive anchors are guarded by lightweight tests.
+
+4. **Runtime safety model is explicit**
+  - Deterministic VM execution + fuel bounds + capability gating are documented and tested.
+
+5. **Open production-blocker issues are resolved**
+  - No unresolved P1 readiness blockers remain for declared production scope.
