@@ -135,6 +135,37 @@ Curlee can be released as:
 
 If publishing artifacts, include checksums in the release notes.
 
+### 5.1 Release integrity model (v1)
+
+Curlee v1 release integrity uses two machine-verifiable signals:
+
+- **SBOM (SPDX JSON)** published as a release asset (`SBOM.spdx.json`).
+- **Signed provenance attestation** via GitHub Artifact Attestations for published release artifacts.
+
+Attestation subjects include the released binary, tarball, checksums file, and SBOM.
+
+### 5.2 Consumer verification commands
+
+After downloading release assets:
+
+```bash
+# Verify checksums
+sha256sum --check SHA256SUMS.txt
+
+# Optional: inspect SBOM format quickly
+python3 - <<'PY'
+import json
+doc = json.load(open("SBOM.spdx.json", encoding="utf-8"))
+print(doc.get("spdxVersion"), doc.get("name"))
+PY
+
+# Verify signed provenance attestations (GitHub CLI)
+gh attestation verify curlee --repo w4ffl35/curlee
+gh attestation verify curlee-vMAJOR.MINOR.PATCH-linux-$(uname -m).tar.gz --repo w4ffl35/curlee
+```
+
+If attestation verification fails, treat the artifact as untrusted.
+
 ---
 
 ## 6) Production support matrix
