@@ -29,11 +29,17 @@ Builtins are minimal, hard-coded operations needed to bootstrap the language:
 
 Stdlib modules are regular Curlee modules that expose APIs gated by capabilities.
 
-Example modules (planned):
+Minimal v1 modules (defined):
 
-- `std.io` (text I/O via explicit handles)
-- `std.fs` (file system via explicit handles)
-- `std.net` (network via explicit handles)
+- `std.math`
+  - `fn add1(x: Int) -> Int`
+  - `fn sub1(x: Int) -> Int`
+- `std.io`
+  - `fn identity_int(value: Int, out: cap io.stdout) -> Int`
+- `std.python`
+  - `fn call0(p: cap python.ffi) -> Unit`
+
+Reference implementation lives under `stdlib/v1/std/` in the repository.
 
 Stdlib modules are loaded using the same deterministic import rules as user modules.
 
@@ -111,6 +117,28 @@ Entry points:
 - The VM `Print` instruction is gated by the `io.stdout` capability.
 - The CLI/runner grants capabilities explicitly (e.g. `curlee run --cap io.stdout ...`).
 - `print(expr)` compiles to `Print` and returns `Unit`.
+
+## Minimal stdlib signatures (v1)
+
+These signatures are part of the v1 baseline surface and should remain stable unless explicitly revised:
+
+```curlee
+// std/math.curlee
+fn add1(x: Int) -> Int
+fn sub1(x: Int) -> Int
+
+// std/io.curlee
+fn identity_int(value: Int, out: cap io.stdout) -> Int
+
+// std/python.curlee
+fn call0(p: cap python.ffi) -> Unit
+```
+
+Safety constraints for these modules:
+
+- `std.io.identity_int` requires explicit `cap io.stdout` in its signature.
+- `std.python.call0` requires explicit `cap python.ffi` and uses `unsafe` for the FFI call.
+- No ambient capabilities are introduced by stdlib imports.
 
 ## Module format + loading (MVP)
 
