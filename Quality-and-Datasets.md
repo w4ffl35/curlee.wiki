@@ -31,6 +31,22 @@ This document defines the quality harness, dataset versioning, and stable/unstab
   ```
 - The harness reports average time across runs.
 
+## Quality audit policy
+
+Curlee ships a deterministic structural quality audit script:
+
+```bash
+python3 scripts/quality_audit.py --format json --out build/quality-audit-report.json
+```
+
+CI policy (v1):
+
+- Blocking rules: violations with severity `error`.
+- Non-blocking rules: violations with severity `warning` (reported, but do not fail CI).
+- CI uploads the JSON report as an artifact for review on both pass/fail.
+
+This keeps enforcement strict for high-risk regressions while allowing incremental cleanup of warning-level debt.
+
 ## Fuzzing (optional)
 
 Curlee includes an optional lexer fuzz target intended for deterministic, capability-safe fuzzing.
