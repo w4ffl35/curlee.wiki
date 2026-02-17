@@ -10,6 +10,7 @@ This document defines the **minimal, deterministic** module/import story for Cur
   - import roots (v1):
     - the importing file’s directory
     - the entry file’s directory (only if different)
+    - zero or more explicit stdlib roots (`--stdlib-root`, `CURLEE_STDLIB_ROOT`) in declaration order
   - module-to-file mapping: `import foo.bar;` → `foo/bar.curlee`
   - missing modules produce a diagnostic
   - ambiguous modules (multiple roots match) are rejected with a diagnostic
@@ -96,6 +97,7 @@ Curlee constructs an ordered list of **import roots**:
 
 1. `dir(F)` (the importing file’s directory)
 2. `dir(entry)` (the entry file’s directory), only if it differs from `dir(F)`
+3. each explicit stdlib root, in the order provided
 
 For each root, Curlee probes the single mapped path:
 
@@ -113,6 +115,12 @@ Debugging:
 
 - If `CURLEE_DEBUG_IMPORTS` is set, the CLI prints each probed path.
 
+CLI/env inputs for workspace runs:
+
+- `--stdlib-root <path>` and `--stdlib-root=<path>` append import roots (repeatable).
+- `CURLEE_STDLIB_ROOT` provides additional roots as a `:`-separated list.
+- Effective precedence is deterministic by ordered root list: local, entry, then stdlib roots.
+
 ## Bundles and imports (v1)
 
 Running a bundle (`curlee run --bundle <file.bundle> <file.curlee>`) does **not** resolve imports from the filesystem.
@@ -120,15 +128,15 @@ Running a bundle (`curlee run --bundle <file.bundle> <file.curlee>`) does **not*
 - Imports are resolved when the bundle is built/checked.
 - The bundle manifest records a deterministic list of **import pins** (`path:hash`) for the sources used to produce the bundled bytecode.
 - At bundle runtime, Curlee executes the bundled bytecode; import roots/search paths are irrelevant.
+- `--stdlib-root` and `CURLEE_STDLIB_ROOT` do not affect module resolution at bundle runtime.
 
 ## Stdlib discovery (v1)
 
-Curlee v1 does not rely on implicit stdlib search paths.
+Curlee v1 does not use an implicit ambient stdlib path.
 
-- There is no ambient “stdlib root” that is searched during `import` resolution.
-- Builtins (e.g. capability types, VM intrinsics, `python_ffi` surface) are provided by the compiler/VM rather than by importing stdlib source modules.
-
-If/when we add a source‑level stdlib, it must be discovered via an explicit, deterministic mechanism (e.g. a `--stdlib-root` flag) and be representable in bundles via pins/hashes.
+- Source-level stdlib/module lookup is opt-in and explicit via `--stdlib-root` and/or `CURLEE_STDLIB_ROOT`.
+- Builtins (e.g. capability types, VM intrinsics, `python_ffi` surface) are still provided by the compiler/VM.
+- Any stdlib modules that participate in compilation are represented in bundle manifests through import pins/hashes.
 
 ## Non-goals (MVP)
 
