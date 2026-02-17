@@ -4,6 +4,29 @@ Curlee bundles package a **manifest** plus a **bytecode payload** into a single 
 
 v1 semantics: when `curlee run --bundle <file.bundle> <file.curlee>` is used, the **bundle bytecode payload is the execution source-of-truth**. The CLI does **not** recompile `<file.curlee>` to execute it.
 
+## Build command (v1)
+
+Curlee supports deterministic bundle creation:
+
+`curlee bundle build [--root <dir>] [--stdlib-root <dir>] [--cap <capability>]... <entry.curlee> <out.bundle>`
+
+Behavior:
+
+- Resolves imports using the v1 module rules (importing dir, entry root, stdlib roots).
+- Runs the same check pipeline used by `curlee check`/`curlee run` (parse, resolve, type-check, verify).
+- Emits bytecode and writes a bundle artifact consumable by:
+  - `curlee bundle verify <file.bundle>`
+  - `curlee run --bundle <file.bundle> <file.curlee>`
+- Records deterministic manifest metadata:
+  - `capabilities`: values provided via `--cap` (sorted, deduplicated)
+  - `imports`: import pins using resolved module file path + content hash
+
+Flag notes:
+
+- `--root <dir>`: sets the entry root used for resolution; relative `<entry.curlee>` is resolved under this root.
+- `--stdlib-root <dir>`: appends deterministic stdlib/import roots (repeatable).
+- `CURLEE_STDLIB_ROOT`: `:`-separated stdlib roots appended before CLI-provided `--stdlib-root` values.
+
 ---
 
 ## Schema (v1)

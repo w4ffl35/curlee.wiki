@@ -5,6 +5,12 @@ Curlee’s execution model is:
 1) `curlee check` (static pipeline + verification)
 2) `curlee run` (only if check passes)
 
+Bundle workflow (v1):
+
+- `curlee bundle build ... <entry.curlee> <out.bundle>` produces a proof-carrying bundle artifact.
+- `curlee bundle verify <out.bundle>` validates integrity.
+- `curlee run --bundle <out.bundle> <entry.curlee>` executes bundled bytecode deterministically.
+
 ## Determinism
 
 Curlee’s VM is designed to be deterministic (see [[Glossary]]): given the same bytecode and inputs, it produces the same results.
