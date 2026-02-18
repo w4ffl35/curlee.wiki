@@ -42,6 +42,22 @@ The first non-MVP release tag must **not** include `-mvp`:
 
 - `vMAJOR.MINOR.PATCH`
 
+## 2.1 SemVer compatibility contract (v1+)
+
+Starting at `v1.0.0`, Curlee follows strict compatibility boundaries for production upgrades.
+
+Guaranteed compatible across **minor/patch** releases in the same major:
+
+- Supported language surface defined in [[Stability and Supported Fragment]] and [[Verification Scope]]
+- CLI command names/required positional arguments/exit-code semantics for stable commands
+- Bundle manifest format compatibility contract in [[Bundles]]
+
+Not guaranteed stable (can change in minors/patches):
+
+- Exact diagnostic wording/formatting (span precision remains required)
+- Internal IR/bytecode implementation details not declared as bundle format contract
+- Features/pages explicitly marked `(Future)` or experimental
+
 ### When to bump
 
 Curlee is currently `0.x` (pre-1.0). We still aim to follow a semver-like discipline:
@@ -51,6 +67,23 @@ Curlee is currently `0.x` (pre-1.0). We still aim to follow a semver-like discip
 - **Major** (`MAJOR.x.y`): reserved for the eventual 1.0+ era.
 
 Any change that breaks the supported fragment must be documented as a breaking change (see [[Stability and Supported Fragment]]).
+
+For `v1+` specifically:
+
+- **Patch** (`1.x.PATCH`): bug fixes only; no breaking user-visible compatibility changes.
+- **Minor** (`1.MINOR.x`): additive features only; backward compatibility is preserved.
+- **Major** (`MAJOR.x.y`): breaking changes are allowed with migration guidance.
+
+## 2.2 Deprecation and migration policy (v1+)
+
+When deprecating a stable user-facing behavior (syntax/CLI/bundle field):
+
+1. Mark it deprecated in release notes and relevant wiki pages.
+2. Provide a migration path and example.
+3. Keep it available for **at least two minor releases**.
+4. Do not remove before the next major version.
+
+Every release that contains deprecations must include a **Migration** section in release notes.
 
 ---
 
@@ -116,6 +149,8 @@ Release notes should include:
 
 - **Highlights** (supported fragment / key fixes)
 - **Breaking changes** (if any)
+- **Deprecations** (if any)
+- **Migration guidance** (required when deprecations or breaks exist)
 - **Verification commands** (copy/paste):
   - `cmake --preset linux-debug`
   - `cmake --build --preset linux-debug`

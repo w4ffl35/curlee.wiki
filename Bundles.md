@@ -84,6 +84,19 @@ The bundle `bytecode` payload is a stable, little-endian encoding of a VM chunk:
 
 This encoding is validated and decoded before execution.
 
+## Compatibility contract (v1+)
+
+For Curlee `v1.x` releases, bundle compatibility follows this contract:
+
+- A `v1.x` runtime must read bundles with `format_version=1` produced by earlier `v1.y` releases.
+- `format_version` does not change across `v1` minor/patch releases.
+- Any incompatible bundle-format change requires a major-version transition and explicit migration guidance in release notes.
+
+Policy anchors:
+
+- `kBundleFormatVersion` in `include/curlee/bundle/bundle.h` is the implementation source-of-truth.
+- CI checks enforce consistency between the policy artifact and bundle-format constant.
+
 ---
 
 ## Proven vs. enforced (MVP)
@@ -122,3 +135,4 @@ This keeps runtime behavior aligned with v1 source policy where `python_ffi.*` i
 - The bundle reader validates `version`, `bytecode_hash`, and `bytecode` before executing.
 - The manifest is treated as **authoritative**; mismatches are hard errors.
 - Future versions may add richer proofs or signatures; the `version` gate ensures safe evolution.
+- Release notes must include migration guidance when a major bundle-format change is introduced.

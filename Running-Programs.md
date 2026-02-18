@@ -47,3 +47,4 @@ Design notes and post-v1 direction remain documented in [[Python Interop (Future
 
 - Verification is separate from execution: a program that cannot be proven within the supported fragment is rejected.
 - Capabilities (see [[Glossary]]) are part of the long-term model; see [[Stdlib and Capabilities]].
+- Versioning/deprecation guarantees for CLI/runtime behavior are defined in [[Release Checklist and Versioning]].
