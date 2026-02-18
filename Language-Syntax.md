@@ -18,6 +18,8 @@ Principles are in wiki/Syntax-Principles.md.
 A Curlee source file is a sequence of items.
 
 - Import declarations: `import ...;`
+- Struct declarations: `struct ... { ... }`
+- Enum declarations: `enum ... { ... }`
 - Function declarations: `fn ... { ... }`
 - Top-level `let` declarations (optional in MVP)
 
@@ -140,11 +142,38 @@ Expressions include:
 
 - literals: integers, strings, booleans
 - identifiers
+- member access: `value.field`
 - unary: `!`, `-`
 - binary arithmetic: `+`, `-`, `*`, `/`
 - comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`
 - boolean connectives: `&&`, `||`
 - calls: `callee(args...)`
+
+### 5.2) Structs and field access (MVP)
+
+Struct declarations and literals:
+
+```curlee
+struct Point {
+  x: Int;
+  y: Int;
+}
+
+let p: Point = Point{ x: 1, y: 2 };
+```
+
+Field access uses `.`:
+
+```curlee
+let sum: Int = p.x + p.y;
+```
+
+Rules:
+
+- Struct field declarations end with `;`.
+- Struct literals require named field initializers (`name: expr`).
+- Duplicate field names are rejected with span-precise diagnostics.
+- Unknown fields are rejected with span-precise diagnostics.
 
 Calls are intentionally restricted in MVP:
 
@@ -153,7 +182,7 @@ Calls are intentionally restricted in MVP:
 
 Note: verification predicates are parsed from expression syntax but are restricted by wiki/Verification-Scope.md.
 
-### 5.1) Enum construction and deconstruction (MVP)
+### 5.1) Enum construction and pattern matching (MVP)
 
 Enums support constructor calls via scoped variant names:
 
@@ -164,28 +193,31 @@ enum Maybe {
 }
 
 let x: Maybe = Maybe::Some(1);
-let y: Maybe = Maybe::None();
+let y: Maybe = Maybe::None;
 ```
 
-MVP deconstruction is intentionally minimal and explicit via builtins:
-
-- `variant_is(value, Enum::Variant) -> Bool`
-- `variant_unwrap(value, Enum::Variant) -> T` (payload-bearing variants only)
-
-Example:
+MVP deconstruction uses `match` with **variant-only patterns**:
 
 ```curlee
-if (variant_is(x, Maybe::Some)) {
-  let n: Int = variant_unwrap(x, Maybe::Some);
-  return n;
+match (x) {
+  Maybe::Some(n) => {
+    return n;
+  }
+  Maybe::None => {
+    return 0;
+  }
 }
 ```
 
-Typing rules:
+Pattern rules:
 
-- The second argument must be exactly `Enum::Variant`.
-- The first argument must have enum type `Enum`.
-- `variant_unwrap` requires the referenced variant to declare a payload.
+- Arm pattern must be `Enum::Variant` or `Enum::Variant(binding)`.
+- Payload-bearing variants require a binding.
+- Variants without payload must not bind a payload.
+- Duplicate variant arms are rejected.
+- Matches must be exhaustive over declared enum variants.
+
+The match arm body is always a block.
 
 ---
 
@@ -215,9 +247,14 @@ stmt           = let_decl ";"
               | return_stmt ";"
               | if_stmt
               | while_stmt
+              | match_stmt
               | block ;
 
 return_stmt    = "return" [ expr ] ;
+
+match_stmt     = "match" "(" expr ")" "{" { match_arm } "}" ;
+match_arm      = match_pattern "=>" block ;
+match_pattern  = IDENT "::" IDENT [ "(" IDENT ")" ] ;
 
 pred           = expr ;
 
@@ -227,6 +264,33 @@ cap_type       = "cap" capability_name ;
 capability_name = IDENT { "." IDENT } ;
 nominal_type   = IDENT ;
 ```
+
+## 7) Bounded vectors (MVP-run)
+
+Curlee supports a deterministic bounded vector baseline in MVP-run via `Vec` and stdlib wrappers.
+
+Type form:
+
+```curlee
+let v: Vec = vec.new_int(8);
+```
+
+MVP element support is currently integer-only (`Vec<Int>` semantics behind `Vec`).
+
+stdlib v1 API (`import std.vec as vec;`):
+
+```curlee
+fn new_int(max_len: Int) -> Vec
+fn len_int(v: Vec) -> Int
+fn push_int(v: Vec, value: Int) -> Unit
+fn get_int(v: Vec, index: Int) -> Int
+fn set_int(v: Vec, index: Int, value: Int) -> Unit
+```
+
+Deterministic runtime failures:
+
+- `vec capacity exceeded`
+- `vec index out of bounds`
 
 Note: capability names must be written without whitespace around `.` (e.g. `cap io.stdout`).
 

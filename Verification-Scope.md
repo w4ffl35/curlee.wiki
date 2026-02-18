@@ -97,8 +97,20 @@ MVP supports **quantifier-free linear integer arithmetic + booleans** (roughly: 
 - `Int` maps to Z3 Int.
 - `Bool` maps to Z3 Bool.
 - `String` is *not* part of the logic initially (either unsupported in contracts or only equality).
+- `Vec` is treated as a non-scalar/uninterpreted signature type in MVP; predicate reasoning over
+  vector contents/indices is out of scope.
 
-### 4.2 Predicate grammar (informal)
+### 4.2 Struct field references in verification expressions (MVP)
+
+The verifier supports **in-scope struct field references** (for example `p.x`) in expression-level obligations (call-site checks, return/ensures checks), with these limits:
+
+- Only fields with scalar logical types (`Int`, `Bool`) are lowered.
+- The base value must be an in-scope struct binding (parameter or local `let`).
+- Non-scalar fields (for example nested non-`Int`/`Bool` payloads) are out of scope for expression lowering and are rejected with a hard error.
+
+For locals initialized by a struct literal, scalar field initializers are reflected into verification facts for that binding (e.g., `let p: Point = Point{ x: 1 }` contributes `p.x == 1` in scope).
+
+### 4.3 Predicate grammar (informal)
 
 Allowed in `requires` / `ensures` / `where`:
 
@@ -111,27 +123,31 @@ Restrictions (MVP):
 - No division/mod in contracts (unless we decide a safe encoding).
 - No non-linear arithmetic (the moment you allow `x * y` where both are unknown, you’re in QF_NIA).
 
-### 4.4 Enum deconstruction in MVP
+### 4.4 Enum matching in MVP
 
-Enum values are supported as runtime values and for type checking, with a minimal deconstruction surface:
+Enum values are supported for type checking, including `match` exhaustiveness checks.
 
-- `variant_is(value, Enum::Variant) -> Bool`
-- `variant_unwrap(value, Enum::Variant) -> PayloadType`
+Verifier scope boundary for `match`:
 
-Scope boundary:
+- `match` branch selection is **not** lowered as symbolic case-splitting facts.
+- No payload-discriminant facts are introduced automatically.
+- The verifier still checks call/return obligations inside each arm under the existing in-scope facts.
 
-- These operations are expression-level/runtime operations.
-- They do **not** add new quantifiers or pattern-matching logic to the verifier.
-- General pattern matching remains out of scope.
+This keeps the verification fragment decidable and deterministic while allowing typed enum pattern syntax.
 
 We can support **`k * x`** where `k` is a literal integer and `x` is an Int expression (linear), but we should reject `x * y` when both are symbolic.
 
-### 4.3 Out-of-scope constructs (hard errors)
+### 4.5 Out-of-scope constructs (hard errors)
 
 If a `requires` / `ensures` / `where` predicate uses features outside this scope, Curlee must:
 
 - Emit a diagnostic pointing at the unsupported construct.
 - Refuse to run/verify (do not silently drop or weaken the predicate).
+
+Examples that are out of scope in MVP:
+
+- Refinements/predicates over `Vec` values.
+- Quantified/vector-global properties (e.g. "all elements are >= 0").
 
 ---
 
