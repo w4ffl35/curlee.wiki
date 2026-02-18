@@ -130,6 +130,44 @@ Running a bundle (`curlee run --bundle <file.bundle> <file.curlee>`) does **not*
 - At bundle runtime, Curlee executes the bundled bytecode; import roots/search paths are irrelevant.
 - `--stdlib-root` and `CURLEE_STDLIB_ROOT` do not affect module resolution at bundle runtime.
 
+## Dependency lockfiles (v1 RC)
+
+Curlee now supports deterministic dependency lockfiles for workspace source builds.
+
+Commands:
+
+- `curlee deps lock [--root <dir>] [--stdlib-root <dir>] <entry.curlee> <deps.lock>`
+- `curlee deps verify [--root <dir>] [--stdlib-root <dir>] <entry.curlee> <deps.lock>`
+
+Behavior:
+
+- `deps lock` runs the same static check pipeline and writes a lockfile containing:
+  - `entry_hash`: hash of entry source contents
+  - `imports`: deterministic module pins (`module-id:content-hash`)
+- `deps verify` recomputes the snapshot and fails on:
+  - entry hash drift,
+  - import pin drift,
+  - invalid lockfile format.
+
+Update lifecycle:
+
+- Re-run `curlee deps lock ...` to update the lockfile after intentional dependency changes.
+- Re-run `curlee deps verify ...` in CI to enforce reproducibility.
+
+Deterministic module IDs:
+
+- For project-local modules under entry root: `entry/<relative-module-path-without-.curlee>`
+- For stdlib roots (in configured order): `stdlib<N>/<relative-module-path-without-.curlee>`
+
+This avoids host-specific absolute paths in lockfile pins and keeps dependency snapshots portable
+across machines.
+
+Troubleshooting:
+
+- If lock generation fails with deterministic pin errors, ensure imports resolve under explicit
+  `--root` / `--stdlib-root` directories.
+- Keep stdlib roots ordered consistently between `deps lock` and `deps verify` runs.
+
 ## Stdlib discovery (v1)
 
 Curlee v1 does not use an implicit ambient stdlib path.

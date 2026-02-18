@@ -19,7 +19,7 @@ Behavior:
   - `curlee run --bundle <file.bundle> <file.curlee>`
 - Records deterministic manifest metadata:
   - `capabilities`: values provided via `--cap` (sorted, deduplicated)
-  - `imports`: import pins using resolved module file path + content hash
+  - `imports`: import pins using deterministic module IDs + content hash
 
 Flag notes:
 
@@ -60,6 +60,9 @@ bytecode=<base64 bytecode>
   - v1 guardrail: `python.ffi` and `python.sandbox` are rejected.
 - `imports`
   - Import pins (`path:hash`) are recorded as metadata for reproducibility.
+  - Current v1 IDs are root-relative and deterministic:
+    - project imports: `entry/<relative-module-path>`
+    - stdlib imports: `stdlib<N>/<relative-module-path>`
   - v1 runner note: bundle execution does not perform source-based import resolution; these pins are not consulted by `curlee run --bundle`.
 - `proof`
   - Optional proof or claim reference (placeholder in MVP).
