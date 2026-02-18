@@ -31,6 +31,45 @@ If fuel is exhausted, `curlee run` fails with a runtime error message that inclu
 
 Runtime failures include an error message and (when available) a source span (see [[Glossary]]) derived from opcode span mapping.
 
+## Structured diagnostics (v1)
+
+Curlee supports structured diagnostic output for incident tooling:
+
+`curlee <lex|parse|check|run> --diag-format <text|json> ...`
+
+When `--diag-format json` is selected, each diagnostic is emitted as a single JSON object with stable fields:
+
+- `kind` (always `diagnostic`)
+- `severity` (`error`, `warning`, `note`)
+- `message`
+- `file`
+- `span` (`null` or `{ "start": <byte>, "end": <byte> }`)
+- `notes` (array of `{ "message", "span" }`)
+
+This format is intended for log aggregation and deterministic post-processing.
+
+## Profiling runbook (v1)
+
+Curlee supports deterministic runtime profiling telemetry for `run` paths:
+
+- `curlee run --profile ...`
+- `curlee run --profile-format <text|json> ...`
+
+Profile payload fields:
+
+- `steps`
+- `fuel_limit`
+- `fuel_used`
+- `fuel_remaining`
+- `ok`
+
+Notes:
+
+- Profile output is bounded and deterministic (no wall-clock timing fields).
+- Profiling output is emitted for both success and runtime-failure outcomes.
+- In text mode, profile records are emitted as `curlee profile: ...` lines.
+- In JSON mode, profile records are emitted as a single `{"kind":"profile", ...}` object.
+
 ## Interop safety (Python)
 
 Python interop is **not part of the Curlee v1 surface**.
