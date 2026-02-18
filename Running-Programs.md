@@ -37,6 +37,9 @@ Python interop is **not part of the Curlee v1 surface**.
 
 - Source usage of `python_ffi.*` is rejected at compile/check time with a deterministic diagnostic.
 - There is no supported `curlee run` path for Python execution in v1.
+- Bundle/runtime enforcement also rejects:
+	- bundle manifests that declare `python.ffi` / `python.sandbox`,
+	- bundle bytecode containing the `PythonCall` opcode.
 
 Design notes and post-v1 direction remain documented in [[Python Interop (Future)]].
 

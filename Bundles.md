@@ -57,6 +57,7 @@ bytecode=<base64 bytecode>
 - `capabilities`
   - Declarative list of required capabilities (e.g., `io.stdout`, `net:none`).
   - Execution is capability-scoped; ambient authority is forbidden.
+  - v1 guardrail: `python.ffi` and `python.sandbox` are rejected.
 - `imports`
   - Import pins (`path:hash`) are recorded as metadata for reproducibility.
   - v1 runner note: bundle execution does not perform source-based import resolution; these pins are not consulted by `curlee run --bundle`.
@@ -102,8 +103,14 @@ Curlee separates **proof obligations** from **runtime enforcement**:
 - `bytecode_hash` + `bytecode`: enforced by the bundle loader (hash mismatch / invalid base64 hard-error).
 - `manifest_hash`: enforced by the bundle loader when present (hash mismatch hard-error).
 - `capabilities`: enforced by `curlee run --bundle` (missing required capability hard-error).
+  - v1 guardrail: manifests declaring `python.ffi` / `python.sandbox` are rejected.
 - `imports`: recorded in the manifest for reproducibility; not enforced by `curlee run --bundle` in v1.
 - `proof`: not enforced in MVP (reserved for future proof-carrying workflows).
+
+### V1 interop opcode guard
+
+`curlee bundle verify` and `curlee run --bundle` reject bundle bytecode containing `PythonCall`.
+This keeps runtime behavior aligned with v1 source policy where `python_ffi.*` is de-scoped.
 
 ---
 

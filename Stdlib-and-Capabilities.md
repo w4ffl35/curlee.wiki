@@ -100,6 +100,7 @@ Entry points:
 
 - Bundles declare required capabilities in the manifest (see [[Bundles]]).
 - Bundle execution is rejected deterministically if a required capability is not granted.
+- v1 guardrail: bundles that declare `python.ffi` or `python.sandbox` are rejected.
 
 ### Current MVP behavior (implemented)
 
