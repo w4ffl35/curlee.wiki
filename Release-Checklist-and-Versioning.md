@@ -257,3 +257,42 @@ only when all items below are true:
 
 5. **Open production-blocker issues are resolved**
   - No unresolved P1 readiness blockers remain for declared production scope.
+
+---
+
+## 8) RC validation campaign matrix (v1.0.0-rc1)
+
+The GA sign-off run for `v1.0.0-rc1` uses this deterministic matrix.
+
+| Axis | Target | Duration / Volume | Pass criteria |
+|---|---|---:|---|
+| Platform | Linux x86_64 (`linux-debug`) | full run | All matrix rows pass on same commit |
+| Fuzz regression corpus | lexer + parser + verification + VM paths | full corpus replay | No crashes; deterministic completion |
+| Soak success loop | `run_success.curlee` (plain + JSON profile) | 300 iterations | Stable exit code/output shape across all iterations |
+| Soak failure loop | `run_infinite_loop.curlee` with low fuel (plain + JSON profile) | 150 iterations | Stable non-zero exit with `out of fuel` triage marker |
+| Pilot application | `examples/pilot_budget_gate.curlee` | one end-to-end chain | `check`, `run`, `bundle build`, `bundle verify`, `bundle run` all pass |
+
+Reference automation: `scripts/rc_validation.sh`.
+
+Current runbook output: [[RC Validation Report v1.0.0 rc1|RC-Validation-Report-v1.0.0-rc1]].
+
+### 8.1 Failure triage criteria
+
+Treat the campaign as failed (GA **no-go**) if any of these occur:
+
+- Non-deterministic exit codes across repeated identical runs.
+- Parser/verifier/VM crash, hang, or unbounded execution outside configured fuel.
+- Missing or malformed structured profile output when `--profile-format=json` is requested.
+- Pilot end-to-end chain failing at any step (`check/run/bundle build/verify/run`).
+
+Any failed row must produce a linked follow-up Issue before GA sign-off.
+
+### 8.2 GA go/no-go checklist update
+
+Before declaring GA, record an explicit outcome for each row:
+
+- [ ] Matrix executed on release-candidate commit.
+- [ ] Fuzz regression replay passed (lexer/parser/verification/VM).
+- [ ] Deterministic soak loops passed at target iteration counts.
+- [ ] Pilot application passed full end-to-end chain.
+- [ ] Any defects discovered are filed and linked from release notes/issue thread.
