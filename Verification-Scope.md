@@ -121,19 +121,32 @@ Allowed in `requires` / `ensures` / `where`:
 Restrictions (MVP):
 
 - No division/mod in contracts (unless we decide a safe encoding).
-- No non-linear arithmetic (the moment you allow `x * y` where both are unknown, you’re in QF_NIA).
+- By default, no non-linear arithmetic (`x * y` where both operands are symbolic).
 
-### 4.4 Enum matching in MVP
+### 4.4 Higher-power mode (explicit opt-in)
+
+Curlee supports a documented higher-power verification mode behind explicit opt-in:
+
+- Enable with environment variable: `CURLEE_VERIFY_HIGHER_POWER=1` (also accepts `true` / `on`).
+- Scope change in this mode:
+  - non-linear integer multiplication (`x * y` with two symbolic operands) is permitted in predicate/expression lowering.
+- Default remains conservative:
+  - without opt-in, the verifier emits `non-linear multiplication is not supported`.
+- Determinism and safety behavior:
+  - unsupported/out-of-scope constructs still produce hard diagnostics;
+  - solver `unknown` remains a verification failure path.
+
+### 4.5 Enum matching and path sensitivity
 
 Enum values are supported for type checking, including `match` exhaustiveness checks.
 
-Verifier scope boundary for `match`:
+Verifier behavior for `match`:
 
-- `match` branch selection is **not** lowered as symbolic case-splitting facts.
-- No payload-discriminant facts are introduced automatically.
-- The verifier still checks call/return obligations inside each arm under the existing in-scope facts.
+- If the scrutinee variant is syntactically known (for example `match (E::A(...))`), verifier checking is path-sensitive and visits only the reachable arm.
+- For payload arms (`E::A(v)`), the payload binder is introduced in arm scope; when a concrete scrutinee payload expression is available and lowerable, that binder is constrained to the matched payload value.
+- Full symbolic case-splitting over unknown enum values is still out of scope.
 
-This keeps the verification fragment decidable and deterministic while allowing typed enum pattern syntax.
+This keeps defaults decidable while improving practical path-sensitive checking for common enum patterns.
 
 We can support **`k * x`** where `k` is a literal integer and `x` is an Int expression (linear), but we should reject `x * y` when both are symbolic.
 
@@ -198,27 +211,40 @@ If `where` references identifiers other than the refined variable, those must be
 
 ## 6) Control flow facts (MVP vs next)
 
-### MVP (simple)
+### MVP+
 
 - Path sensitivity for `if` and `while` conditions:
   - `if (cond) { ... } else { ... }`: then-branch assumes `cond`, else-branch assumes `!cond` when `cond` can be lowered to a Bool fact.
   - `while (cond) { ... }`: the loop body assumes `cond` when `cond` can be lowered to a Bool fact.
-- `while` loops are **opaque** in MVP:
-  - Curlee does not (yet) support explicit loop invariants.
-  - Curlee does not attempt to reason about iteration counts or discover inductive invariants.
-  - Facts learned inside the loop body do not “flow out” after the loop.
-  - Curlee does not attempt to prove termination; ensures are partial-correctness (if the function returns, they must hold).
+
+- Loop invariants are supported with explicit syntax on `while`:
+
+  ```curlee
+  while (cond) [
+    invariant P;
+    invariant Q;
+  ] {
+    ...
+  }
+  ```
+
+  Verifier obligations:
+  - each invariant must hold at loop entry (`loop invariant not established` on failure),
+  - each invariant is available as a fact inside the loop body,
+  - each invariant is re-checked after body traversal (`loop invariant not preserved` on failure).
+
+- Loop limits retained:
+  - no termination proofs,
+  - no automatic invariant inference,
+  - facts learned inside the body do not automatically flow out unless represented by declared invariants.
 
 This is enough for early contract demos but will reject many provable programs.
 
 ### Next (recommended)
 
-- Path sensitivity for `if`:
-  - then-branch adds `cond` as a fact
-  - else-branch adds `!cond` as a fact
-- Loops:
-  - Add explicit loop invariants (new syntax) and verify them.
-  - Optionally add more precise reasoning about loop exits.
+- Broaden symbolic `match` reasoning to unknown scrutinees (sound case-splitting with payload constraints).
+- Consider bounded/controlled quantification behind explicit opt-in with clear diagnostics and tests.
+- Add richer loop exit reasoning while preserving deterministic defaults.
 
 ---
 
