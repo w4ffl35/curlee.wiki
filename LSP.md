@@ -83,6 +83,25 @@ This workflow is exercised by in-repo tests:
 - `curlee_lsp_internal_tests`
 - `curlee_lsp_hover_golden_tests`
 
+## Incremental check performance budget
+
+Curlee currently uses full-document sync (`textDocumentSync = 1`) and re-checks on change.
+For editor responsiveness, the current baseline budget is:
+
+- `curlee check` average wall time for representative passing samples should stay at or under `0.20s`.
+
+Validation command:
+
+```bash
+python3 scripts/benchmark.py --curlee build/linux-debug/curlee --runs 5 --dirs tests/run
+```
+
+Latest validation snapshot:
+
+- `samples=8 runs=5 avg_seconds=0.0788`
+
+This keeps the current baseline comfortably within budget.
+
 ## Hover behavior
 
 - Hovering an expression shows its inferred type.
