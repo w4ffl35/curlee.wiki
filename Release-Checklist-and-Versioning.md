@@ -85,6 +85,16 @@ When deprecating a stable user-facing behavior (syntax/CLI/bundle field):
 
 Every release that contains deprecations must include a **Migration** section in release notes.
 
+### Current exercised cycle
+
+Curlee currently tracks an exercised migration cycle for dependency workflow UX:
+
+- Deprecated behavior (soft deprecation): using `curlee deps lock` as the update path for existing lockfiles.
+- Replacement behavior: `curlee deps update` for lockfile refresh.
+- Policy window: introduced in `0.3.0`, not removable before `0.5.0`.
+
+Machine-readable record: `.github/migration-exercises.json`.
+
 ---
 
 ## 3) Minimal release checklist
