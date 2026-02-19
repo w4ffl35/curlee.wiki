@@ -21,6 +21,11 @@ This document defines the **minimal, deterministic** module/import story for Cur
 
 This is intentional: Curlee should not “guess” meaning for unresolved modules.
 
+Remote/network module resolution policy (v1):
+
+- Curlee v1 resolves imports only from deterministic local roots (`importing`, `entry`, and explicit stdlib roots).
+- Remote registries, URL-based imports, and network fetch during import resolution are out of scope.
+
 ## Syntax (locked for MVP)
 
 Top-level imports only:
@@ -138,6 +143,7 @@ Commands:
 
 - `curlee deps lock [--root <dir>] [--stdlib-root <dir>] <entry.curlee> <deps.lock>`
 - `curlee deps verify [--root <dir>] [--stdlib-root <dir>] <entry.curlee> <deps.lock>`
+- `curlee deps update [--root <dir>] [--stdlib-root <dir>] <entry.curlee> <deps.lock>`
 
 Behavior:
 
@@ -151,7 +157,8 @@ Behavior:
 
 Update lifecycle:
 
-- Re-run `curlee deps lock ...` to update the lockfile after intentional dependency changes.
+- Use `curlee deps update ...` to refresh an existing lockfile after intentional dependency changes.
+- `curlee deps lock ...` is still valid for initial lockfile creation.
 - Re-run `curlee deps verify ...` in CI to enforce reproducibility.
 
 Deterministic module IDs:
