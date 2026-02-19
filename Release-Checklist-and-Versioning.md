@@ -210,9 +210,13 @@ as a production baseline once exit-alpha criteria are met).
 
 ### 6.1 Platforms
 
-- Primary supported host platform (v1 target): Linux x86_64
-- Other platforms/toolchains may work experimentally but are not production-supported unless
-  explicitly added to this matrix.
+- Release matrix target platforms:
+  - Linux x86_64
+  - macOS (Apple Silicon and/or runner-native architecture)
+  - Windows x86_64
+
+Stable CLI operations (`curlee --help` smoke at minimum) are validated per release-matrix job
+before publication.
 
 ### 6.2 Toolchain baseline
 
@@ -227,6 +231,8 @@ For every tagged release (`v*`):
 
 - Source tag is published.
 - Linux release binary artifact is built from `linux-release` preset.
+- macOS release binary artifact is built and published.
+- Windows release binary artifact is built and published.
 - Checksums are published (`SHA256SUMS.txt`).
 - Release preflight gate passes before artifact publication:
   - `ctest --preset linux-debug --output-on-failure`
