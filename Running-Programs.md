@@ -39,9 +39,15 @@ qemu boot steps (hello-kernel):
 qemu-system-x86_64 -kernel kernel.elf
 ```
 
-- The image carries a multiboot2 header, so `qemu -kernel` boots it directly.
+- The image carries a **multiboot2 header** (for GRUB) **and a PVH ELF note**
+  (`XEN_ELFNOTE_PHYS32_ENTRY` in `.note.Xen`, for QEMU). QEMU's `-kernel` loader does **not**
+  support multiboot2; the PVH note is what makes `qemu -kernel` boot the uncompressed 64-bit
+  ELF. Both are emitted by `runtime/crt0.S` and kept by `runtime/linker.ld`.
 - `kernel_hello` prints `Hi` via the runtime's weak `curlee_putc` and halts deterministically
   via `curlee_halt`.
+- The qemu smoke (CI `freestanding` job / `scripts/freestanding_ci.sh`) links a smoke-only
+  driver that overrides the weak `curlee_putc`/`curlee_halt` to write to COM1 and QEMU's
+  `isa-debug-exit` device, so a successful boot is asserted by exit status 3.
 
 Bundle workflow (v1):
 
