@@ -59,6 +59,29 @@ See [[Running Programs]] for operational details, including fuel.
 
 ---
 
+## 3.5) Supported freestanding fragment (`curlee build`)
+
+The freestanding target (`curlee build --target freestanding-c`) is verification-gated:
+**no proof, no build** (nothing is emitted on failure). It is Linux/x86-64 only and has **no
+hosted builtins**.
+
+| Surface | Status |
+| --- | --- |
+| `Int`, `Bool`, `U8`/`U16`/`U32`/`U64` arithmetic | ✅ supported |
+| `struct` / `enum` (storable payloads only) | ✅ supported |
+| `match`, `if/else`, `while` | ✅ supported |
+| Contracts (`requires` / `ensures` / `where`) | ✅ verified before build |
+| `extern fn` (assumed contracts) | ✅ supported (see [[Verification Scope]]) |
+| `Phys<T>` + `read()`/`write()` under `unsafe` + `cap phys.mem` | ✅ supported (trusted deref, opaque reads) |
+| Runtime surface: `curlee_halt`, `curlee_panic`, weak `curlee_putc`, `memset`/`memcpy`/`memcmp` | ✅ provided by `runtime/rt.c` |
+| `print`, `String`, `Vec`, `python_ffi` | ❌ rejected (hosted-only) |
+| `Phys`/`Unit` in storage positions (struct field, enum payload) or returns | ❌ rejected |
+
+The freestanding runtime is deliberately **not** libc: no `malloc`, no `printf`, no
+filesystem, no threads. `malloc`/`printf` are user-provided where a driver needs them.
+
+---
+
 ## 4) Stability promises
 
 Curlee is **alpha**. The promises below are pragmatic and testable.

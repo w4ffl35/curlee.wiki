@@ -5,6 +5,44 @@ Curlee’s execution model is:
 1) `curlee check` (static pipeline + verification)
 2) `curlee run` (only if check passes)
 
+### Freestanding target (`curlee build`)
+
+For the freestanding surface (`Phys<T>`, `extern fn`, see [[Language Syntax]]), execution is
+**not** through the VM. The freestanding execution path is:
+
+- `curlee build <entry.curlee>` — verify, then emit freestanding C (default `out.c`).
+- `curlee build --target freestanding-c <entry.curlee>` — the only supported target (the
+  default); the flag exists for explicitness and forward-compat.
+- `curlee build --link -o kernel.elf <entry.curlee>` — emit C, compile it with
+  `gcc -ffreestanding -fno-builtin -nostdlib -c`, assemble `runtime/crt0.S`, and link with
+  `runtime/linker.ld` into a bootable **x86-64 multiboot2 kernel ELF**.
+- `-o -` writes the C to stdout (not valid with `--link`).
+
+Verification gate:
+
+- `curlee build` runs the full pipeline first (lex → parse → resolve → type-check → verify).
+- **No proof, no build**: on verification or codegen failure, nothing is emitted and the exit
+  code is non-zero.
+
+`phys.mem` capability:
+
+- `phys.mem` is a real freestanding capability granting `Phys<T>` `read()`/`write()` MMIO
+  access under `unsafe`. It is **not** v1-forbidden (it is not a Python-interop capability).
+- The VM never runs freestanding programs: `curlee run` rejects `Phys`/`extern` bodies (the
+  front-end emits `Phys is freestanding-only and not supported in the VM`). Use `curlee build`
+  for the freestanding execution path.
+
+qemu boot steps (hello-kernel):
+
+```bash
+./build/linux-debug/curlee build --link -o kernel.elf tests/codegen/kernel_hello.curlee
+qemu-system-x86_64 -kernel kernel.elf
+```
+
+- The image carries a multiboot2 header, so `qemu -kernel` boots it directly.
+- `kernel_hello` prints `Hi` via the runtime's weak `curlee_putc` and halts deterministically
+  via `curlee_halt`.
+
 Bundle workflow (v1):
 
 - `curlee bundle build ... <entry.curlee> <out.bundle>` produces a proof-carrying bundle artifact.

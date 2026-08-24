@@ -164,6 +164,47 @@ Examples that are out of scope in MVP:
 
 ---
 
+## 4.6 Freestanding exceptions (trusted deref, opaque MMIO, extern-assumed)
+
+The freestanding target (see [[Running Programs]]) introduces three documented exceptions to the
+verification surface. All are **freestanding-only** (the VM rejects them) and are modeled
+conservatively — no fact is invented that the solver cannot support.
+
+### 4.6.1 Trusted deref for `Phys<T>` addresses
+
+`phys<U>(literal)` is a **trusted deref**: the compiler believes the literal address points at
+the declared element type, without proof. This is the explicit contract of the `unsafe` +
+`cap phys.mem` surface:
+
+- The address must be a **compile-time literal** (constant-address rule).
+- The compiler emits a volatile `uintN_t*` deref of the literal address.
+- No memory-safety obligation is generated for the deref itself (that is the "unsafe" part).
+- The caller is responsible for the address being valid in the target environment.
+
+### 4.6.2 Opaque MMIO reads cannot be contracted
+
+A `Phys<T>.read()` result (and anything derived from it) is **opaque** to the solver:
+
+- `phys_read : Phys<T> -> T` is an uninterpreted function with **no axioms**.
+- Contracts that reference an opaque read value **cannot be proven** and are rejected with a
+  hard diagnostic (e.g. `cannot prove contract on opaque MMIO read value`, `cannot prove
+  requires on opaque MMIO read value`, `cannot prove ensures on opaque MMIO read result`),
+  each carrying the note `MMIO read is opaque; cannot prove this contract`.
+- This is the conservative choice: the verifier never guesses a fact about hardware state.
+
+### 4.6.3 Extern boundary: contracts assumed, not verified
+
+For `extern fn` declarations, the contract on the extern is **assumed, not verified**:
+
+- At a call site, the caller trusts the extern's declared signature (parameter types, return
+  type, and any `requires`/`ensures` written on the declaration).
+- The verifier emits a **Note** (never an error) at the extern boundary:
+  `extern boundary: contract assumed, not verified`.
+- The extern body (none exists) is never checked; the runtime/host must provide a symbol whose
+  behavior matches the declared contract.
+
+---
+
 ## 5) Verification semantics (MVP)
 
 Curlee performs checks as *proof obligations*.

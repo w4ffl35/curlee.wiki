@@ -258,11 +258,14 @@ match_pattern  = IDENT "::" IDENT [ "(" IDENT ")" ] ;
 
 pred           = expr ;
 
-type           = core_type | cap_type | nominal_type ;
-core_type      = "Int" | "Bool" | "String" | "Unit" ;
+type           = core_type | cap_type | nominal_type | phys_type | extern_fn ;
+core_type      = "Int" | "Bool" | "String" | "Unit" | "U8" | "U16" | "U32" | "U64" ;
 cap_type       = "cap" capability_name ;
 capability_name = IDENT { "." IDENT } ;
 nominal_type   = IDENT ;
+phys_type      = "Phys" "<" element_kind ">" ;
+element_kind   = "U8" | "U16" | "U32" | "U64" ;
+extern_fn      = "extern" "fn" IDENT "(" [ params ] ")" [ "->" type ] ";" ;
 ```
 
 ## 7) Bounded vectors (MVP-run)
@@ -296,6 +299,59 @@ Note: capability names must be written without whitespace around `.` (e.g. `cap 
 
 ---
 
+## 7.5) Freestanding surface (Phys, extern fn)
+
+The freestanding target (`curlee build --target freestanding-c`, see [[Running Programs]])
+extends the surface with physical-memory access and extern functions. Both are
+**freestanding-only**: the VM (`curlee run`) rejects them.
+
+### 7.5.1 `Phys<T>` and `phys<U>(literal)`
+
+`Phys<T>` is an opaque physical-memory pointer type. Element kinds are limited to the
+fixed-width unsigned integers `U8 | U16 | U32 | U64`.
+
+```curlee
+fn main(pm: cap phys.mem) -> U32 {
+  unsafe {
+    let fb: Phys<U32> = phys<U32>(0xFD00_0000); // framebuffer base
+    fb.write(0xFF8800);                          // pixel write
+    let v: U32 = fb.read();                      // register/framebuffer read
+    return v;
+  }
+}
+```
+
+Rules (constant-address rule):
+
+- `phys<U>(literal)` requires a **compile-time literal** address (decimal or hex, e.g.
+  `0xFD00_0000`). Non-constant addresses are rejected.
+- `read()` / `write(v)` are allowed **only inside `unsafe { ... }`** blocks.
+- Every `read()`/`write()` use requires a `cap phys.mem` capability value in scope (typically a
+  `main` parameter).
+- `Phys<T>` cannot be stored (struct field / enum payload), returned, or held in a `let`
+  outside `unsafe`; it is an opaque pointer used only for `read()`/`write()`.
+- Writes accept `Int` literals for unsigned element kinds (the compiler range-checks at the
+  freestanding target).
+
+### 7.5.2 `extern fn`
+
+Extern functions declare a foreign symbol (no body) that the freestanding runtime must provide:
+
+```curlee
+extern fn curlee_putc(c: Int) -> Unit;
+extern fn curlee_halt() -> Unit;
+```
+
+Rules:
+
+- `extern fn` must appear at the top level and has **no body**.
+- The contract on an extern is **assumed, not verified** (see [[Verification Scope]]): the
+  extern boundary is a documented exception — the caller trusts the declared signature.
+- The VM rejects calls to extern functions (freestanding-only). Only `curlee build` (and the
+  linked kernel, which provides the symbols) can call them.
+
+---
+
 ## 7) Keywords (MVP)
 
 Reserved keywords:
@@ -307,3 +363,4 @@ Reserved keywords:
 Planned/reserved for later (do not assign other meanings):
 
 - `unsafe`, `cap`
+- `phys` (currently usable as the `phys<U>(addr)` constructor / `Phys<T>` type name)

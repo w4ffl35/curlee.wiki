@@ -64,6 +64,19 @@ Notes:
 
 Curlee uses **explicit capability tokens** to prevent ambient authority.
 
+### V1 capability surface decision (issue #257)
+
+The v1-forbidden list contains exactly the Python-interop capabilities:
+
+- `python.ffi` (forbidden)
+- `python.sandbox` (forbidden)
+
+`phys.mem` is **not** v1-forbidden: it is a real freestanding capability granting `Phys<T>`
+`read()`/`write()` MMIO access (used by the `freestanding-c` build target). It cannot be
+executed by the VM (`Phys` is freestanding-only, so `curlee run` rejects such programs), but
+that restriction is enforced by the front-end/emitter, not by the capability gate. Declaring
+`cap phys.mem` in a bundle manifest is therefore allowed.
+
 ### Syntax
 
 - Capability types are written as `cap <qualified-name>`.
