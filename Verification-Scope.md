@@ -116,12 +116,17 @@ Allowed in `requires` / `ensures` / `where`:
 
 - boolean connectives: `&&`, `||`, `!`
 - comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`
-- integer ops: `+`, `-`, `*` (restricted), and numeric literals
+- integer ops: `+`, `-`, `*` (restricted), `/`, `%`, and numeric literals
+- bitwise: `&`, `|`, `^`, `~`, `<<`, `>>` (bit-precise 64-bit two's-complement model via Z3's bit-vector theory; right shift is arithmetic)
 
 Restrictions (MVP):
 
-- No division/mod in contracts (unless we decide a safe encoding).
+- Division/mod are supported for the non-negative subset where the division-remainder
+  identity `a % b == a - (a / b) * b` holds; predicates must constrain operands
+  accordingly (for example `0 <= a && 0 < b`).
 - By default, no non-linear arithmetic (`x * y` where both operands are symbolic).
+  A product whose left or right factor is a division/modulo term is linear in Z3's
+  Int theory and is accepted (e.g. `(a / b) * b` in the modulo identity).
 
 ### 4.4 Higher-power mode (explicit opt-in)
 

@@ -183,8 +183,9 @@ Expressions include:
 - literals: integers, strings, booleans
 - identifiers
 - member access: `value.field`
-- unary: `!`, `-`
-- binary arithmetic: `+`, `-`, `*`, `/`
+- unary: `!`, `-`, `~`
+- binary arithmetic: `+`, `-`, `*`, `/`, `%`
+- bitwise: `&`, `|`, `^`, `<<`, `>>`
 - comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`
 - boolean connectives: `&&`, `||`
 - calls: `callee(args...)`

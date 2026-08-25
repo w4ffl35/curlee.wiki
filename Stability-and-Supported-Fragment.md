@@ -14,7 +14,7 @@ High-level summary of supported constructs:
 
 - **Items**: `import` (top-level imports), `fn` (functions). Top-level `let` is documented but may remain restricted.
 - **Statements**: `let`, **assignment** (`x = expr;` on an existing local binding), expression statements, `return`, `if/else`, `while`, blocks `{ ... }`.
-- **Expressions**: literals (`Int`, `Bool`), names, grouping `(...)`, calls, `+ - * /`, comparisons, boolean connectives.
+- **Expressions**: literals (`Int`, `Bool`), names, grouping `(...)`, calls, `+ - * / %`, bitwise (`& | ^ ~ << >>`), comparisons, boolean connectives.
 - **Contracts**: bracketed contract block after a function header:
 
 ```curlee
@@ -68,6 +68,7 @@ hosted builtins**.
 | Surface | Status |
 | --- | --- |
 | `Int`, `Bool`, `U8`/`U16`/`U32`/`U64` arithmetic | ✅ supported |
+| Bitwise ops + shifts (`&` `|` `^` `~` `<<` `>>`) and `%` on `Int`/unsigned element kinds | ✅ supported (signed right shift is arithmetic) |
 | `struct` / `enum` (storable payloads only) | ✅ supported |
 | `match`, `if/else`, `while` | ✅ supported |
 | Contracts (`requires` / `ensures` / `where`) | ✅ verified before build |
