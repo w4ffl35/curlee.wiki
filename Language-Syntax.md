@@ -78,6 +78,46 @@ return;
 return x;
 ```
 
+### 2.3 Assignment statements
+
+`x = expr;` **reassigns an existing binding**. It is not a declaration — the
+target must already be in scope as a local `let` binding (a new binding is
+still `let`):
+
+```curlee
+let i: Int = 0;
+i = i + 1;   // reassigns i
+```
+
+Rules:
+
+- The target is a plain identifier (member/scoped targets are not in the MVP
+  fragment).
+- The target's type is unchanged; the RHS must have the same type.
+- Parameters and `ghost let` snapshots are **read-only** and cannot be
+  assigned.
+- Assignments are how loop-carried state is mutated, e.g. a bounded sum:
+
+```curlee
+fn sum_to(n: Int) -> Int {
+  let total: Int = 0;
+  let i: Int = 0;
+  while (i < n)
+    [ invariant 0 <= i && i <= n && total >= 0;
+      decreases n - i; ]
+  {
+    i = i + 1;
+    total = total + i;
+  }
+  return total;
+}
+```
+
+Verifier semantics: each assignment rebinds the name to a **fresh solver
+symbol** (constrained to the RHS value), so loop `decreases` variants and
+invariants are checked against the post-mutation state; see
+[[Verification Scope]] §6.
+
 ---
 
 ## 3) Functions

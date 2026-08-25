@@ -13,7 +13,7 @@ See [[Language Syntax]] for the full MVP surface syntax.
 High-level summary of supported constructs:
 
 - **Items**: `import` (top-level imports), `fn` (functions). Top-level `let` is documented but may remain restricted.
-- **Statements**: `let`, expression statements, `return`, `if/else`, `while`, blocks `{ ... }`.
+- **Statements**: `let`, **assignment** (`x = expr;` on an existing local binding), expression statements, `return`, `if/else`, `while`, blocks `{ ... }`.
 - **Expressions**: literals (`Int`, `Bool`), names, grouping `(...)`, calls, `+ - * /`, comparisons, boolean connectives.
 - **Contracts**: bracketed contract block after a function header:
 

@@ -274,8 +274,19 @@ If `where` references identifiers other than the refined variable, those must be
   - each invariant is available as a fact inside the loop body,
   - each invariant is re-checked after body traversal (`loop invariant not preserved` on failure).
 
+- `decreases D;` variants are supported: `D` must be non-negative at loop entry
+  and strictly decrease each iteration (`decreases expression does not strictly
+  decrease each iteration` on failure), giving real termination proofs for
+  bounded loops.
+- **Assignment** (`x = expr;`, see [[Language Syntax]] §2.3) mutates local
+  `let` bindings and is how loop-carried variables change. Each declaration and
+  each assignment rebinds the name to a **fresh solver symbol** constrained to
+  the RHS value, so pre- and post-mutation values are distinct constants: a
+  `decreases` variant is checked against the pre-iteration value and
+  invariants are re-proven against the post-mutation state (parameters and
+  `ghost let` snapshots are read-only and cannot be assigned).
+
 - Loop limits retained:
-  - no termination proofs,
   - no automatic invariant inference,
   - facts learned inside the body do not automatically flow out unless represented by declared invariants.
 
