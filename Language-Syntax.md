@@ -299,11 +299,11 @@ Note: capability names must be written without whitespace around `.` (e.g. `cap 
 
 ---
 
-## 7.5) Freestanding surface (Phys, extern fn)
+## 7.5) Freestanding surface (Phys, port I/O, extern fn)
 
 The freestanding target (`curlee build --target freestanding-c`, see [[Running Programs]])
-extends the surface with physical-memory access and extern functions. Both are
-**freestanding-only**: the VM (`curlee run`) rejects them.
+extends the surface with physical-memory access, x86 port I/O, and extern functions. All
+three are **freestanding-only**: the VM (`curlee run`) rejects them.
 
 ### 7.5.1 `Phys<T>` and `phys<U>(literal)`
 
@@ -333,7 +333,45 @@ Rules (constant-address rule):
 - Writes accept `Int` literals for unsigned element kinds (the compiler range-checks at the
   freestanding target).
 
-### 7.5.2 `extern fn`
+### 7.5.2 x86 port I/O builtins (`port_inb`/`port_outb`/`port_inw`/`port_outw`/`port_inl`/`port_outl`)
+
+The x86 port I/O instructions (`in`/`out`) live in a separate I/O address space from MMIO.
+Six builtins expose them for freestanding drivers:
+
+| Builtin | Width | Direction |
+| --- | --- | --- |
+| `port_inb(port) -> U8` | 8-bit | read |
+| `port_outb(port, value)` | 8-bit | write |
+| `port_inw(port) -> U16` | 16-bit | read |
+| `port_outw(port, value)` | 16-bit | write |
+| `port_inl(port) -> U32` | 32-bit | read |
+| `port_outl(port, value)` | 32-bit | write |
+
+```curlee
+fn main(pm: cap phys.mem) -> Unit {
+  unsafe {
+    port_outb(0x3FB, 0x03);        // COM1 LCR: 8N1
+    let lsr: U8 = port_inb(0x3FD); // COM1 LSR (opaque read)
+    port_outb(0x3F8, lsr);         // COM1 THR
+  }
+  return;
+}
+```
+
+Rules (mirror the `Phys<T>` gate):
+
+- The port must be a **compile-time literal** (decimal or hex, e.g. `0x3F8`). Variable/
+  dynamic port addresses are out of scope.
+- Port I/O is allowed **only inside `unsafe { ... }`** blocks and requires a
+  `cap phys.mem` capability value in scope.
+- Verifier semantics are **trusted/opaque**, exactly like `Phys<T>` reads: port reads are
+  uninterpreted (a contract cannot see through them), and there is no address-range fault
+  model, so no out-of-bounds obligation is introduced.
+- `port_out*` values must match the builtin's unsigned width (Int literals are accepted,
+  mirroring `Phys` writes).
+- Codegen emits inline `in`/`out` assembly (`asm volatile`) with the constant port embedded.
+
+### 7.5.3 `extern fn`
 
 Extern functions declare a foreign symbol (no body) that the freestanding runtime must provide:
 
