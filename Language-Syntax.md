@@ -429,6 +429,33 @@ Rules:
 - The VM rejects calls to extern functions (freestanding-only). Only `curlee build` (and the
   linked kernel, which provides the symbols) can call them.
 
+### 7.5.4 Unsigned construction and widening
+
+Unsigned element kinds (`U8 | U16 | U32 | U64`) are produced by opaque reads
+(`Phys<T>.read()`, `port_in*`). Since issue #277 a `U64` can also be **constructed from an
+`Int` or a literal**; the other unsigned kinds widen implicitly to `Int` (issue #274).
+
+Rules:
+
+- `U8`/`U16`/`U32` widen implicitly to `Int` in expressions (issue #274): mixed
+  arithmetic/comparisons between an unsigned read and an `Int` are typed as `Int`.
+- `U64` is constructed from an `Int` or a literal in binding positions — `let`
+  initializers, `ghost` snapshots, and struct-literal fields — when the value is
+  **value-preserving**: a compile-time-known literal must satisfy
+  `0 <= value < 2^32` (all joeos physical addresses are 32-bit); an out-of-range or
+  negative literal is a hard error, never a silent truncation.
+- `U64 == U64` comparisons are legal; `U64` arithmetic and mixed `U64`/`Int`
+  comparisons remain out of scope.
+
+```curlee
+let base: Int = 1048576;      // 0x100000: a physical address
+let addr: U64 = base;         // Int -> U64 widening (issue #277)
+let lit: U64 = 1048576;       // U64 literal adaptation
+// let bad: U64 = 4294967296; // error: 0 <= value < 2^32 required
+```
+
+Codegen stores a `U64` as C `uint64_t` (see [[Running Programs]]).
+
 ---
 
 ## 7) Keywords (MVP)

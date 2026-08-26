@@ -67,7 +67,10 @@ hosted builtins**.
 
 | Surface | Status |
 | --- | --- |
-| `Int`, `Bool`, `U8`/`U16`/`U32`/`U64` arithmetic | ✅ supported |
+| `Int`, `Bool`, `U8`/`U16`/`U32` arithmetic | ✅ supported |
+| `U64` construction from an `Int`/literal (binding positions: `let`, `ghost` snapshots, struct-literal fields; compile-time-known literal must satisfy `0 <= value < 2^32`) | ✅ supported (issue #277; out-of-range/negative literal = hard error) |
+| `U64 == U64` comparison | ✅ supported |
+| `U64` arithmetic and mixed `U64`/`Int` comparisons | ❌ out of scope (rejected) |
 | Bitwise ops + shifts (`&` `|` `^` `~` `<<` `>>`) and `%` on `Int`/unsigned element kinds | ✅ supported (signed right shift is arithmetic) |
 | `struct` / `enum` (storable payloads only) | ✅ supported |
 | `match`, `if/else`, `while` | ✅ supported |
