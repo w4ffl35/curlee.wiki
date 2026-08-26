@@ -462,6 +462,42 @@ Codegen stores a `U64` as C `uint64_t` (see [[Running Programs]]).
 
 ---
 
+### 7.5.5 Fixed-size mutable arrays (`[T; N]` + indexed access)
+
+Fixed-size mutable arrays are a **freestanding-local** binding form (issue #278),
+for ring buffers / driver state (the `fb.c` `tool_queue` and `virtio_net.c`
+`rx_buf_state` patterns). A `let` binding declares the array with a repeat
+initializer; element reads/writes use `arr[i]`.
+
+```curlee
+let q: [Int; 8] = [0; 8];   // 8-element Int array, zero-initialized
+q[0] = 42;                   // indexed element write
+let v: Int = q[0];           // indexed element read
+```
+
+Rules:
+
+- `T` is a storable core element type: `Int | U8 | U16 | U32 | U64`.
+- `N` is a positive compile-time integer literal (decimal; hex is reserved for
+  physical-address literals). The initializer must be the repeat literal
+  `[v; N]` with the **same** length `N`.
+- `[0; N]` codegens to a zero-filled C array (`T q[N] = {0};`); a non-zero
+  repeat literal emits an explicit brace list (`{7, 7, 7, 7}`).
+- The Int-literal -> unsigned element adaptation applies to the repeat value
+  and to element writes, mirroring `port_outb`: `let rx: [U8; 16] = [0; 16];`
+  and `rx[i] = 2` are legal.
+- **Every element access carries a verifier bounds obligation** (`0 <= i < N`):
+  constant out-of-bounds (including negative) indices are rejected by the type
+  checker; symbolic indices must be provably in `0..N-1` (the loop-invariant
+  machinery discharges this for bounded ring indices).
+- MVP scope: arrays are `let` bindings only — no struct fields, parameters,
+  return types, ghost snapshots, or multi-dimensional indexing; a bare array
+  name is not a first-class value (it must be indexed); predicates cannot
+  reference array elements; `curlee run` (the VM) rejects arrays (they are
+  freestanding-only).
+
+---
+
 ## 7) Keywords (MVP)
 
 Reserved keywords:

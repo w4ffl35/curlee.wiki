@@ -99,6 +99,14 @@ MVP supports **quantifier-free linear integer arithmetic + booleans** (roughly: 
 - `String` is *not* part of the logic initially (either unsupported in contracts or only equality).
 - `Vec` is treated as a non-scalar/uninterpreted signature type in MVP; predicate reasoning over
   vector contents/indices is out of scope.
+- Fixed-size array bindings `[T; N]` (freestanding locals, issue #278) are modeled in the solver
+  with Z3's array theory: element reads lower to `select`, element writes to `store`, so
+  read-over-write coherence is exact. **Every element access carries a per-access index-bounds
+  obligation** (`0 <= i < N`) discharged against the current facts — constant out-of-bounds
+  (including negative) indices are rejected by the type checker first; symbolic indices must be
+  provably in bounds (the loop-invariant machinery discharges this for bounded ring indices), and
+  an unprovable index fails verification with a model note. Predicates themselves cannot reference
+  array elements (out of scope; see §4.5).
 
 ### 4.2 Struct field references in verification expressions (MVP)
 
@@ -166,6 +174,9 @@ Examples that are out of scope in MVP:
 
 - Refinements/predicates over `Vec` values.
 - Quantified/vector-global properties (e.g. "all elements are >= 0").
+- Predicates over fixed-size array elements (`q[i]` inside a contract): the
+  bounds obligation on body accesses is verified, but array contents are not
+  part of the contract language (issue #278 MVP).
 
 ---
 

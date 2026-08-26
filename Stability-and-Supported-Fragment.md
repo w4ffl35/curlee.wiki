@@ -78,6 +78,8 @@ hosted builtins**.
 | `extern fn` (assumed contracts) | ✅ supported (see [[Verification Scope]]) |
 | `Phys<T>` + `read()`/`write()` under `unsafe` + `cap phys.mem` | ✅ supported (trusted deref, opaque reads) |
 | x86 port I/O `port_inb`/`port_outb`/`port_inw`/`port_outw`/`port_inl`/`port_outl` (constant or `let`-bound-base + constant-offset ports, under `unsafe` + `cap phys.mem`) | ✅ supported (opaque reads, inline `in`/`out` asm; DX-register form for runtime ports) |
+| Fixed-size mutable arrays `[T; N]` in freestanding locals (`let q: [T; N] = [v; N];` + indexed read/write `q[i]` / `q[i] = v`; `T` = `Int`/`U8`/`U16`/`U32`/`U64`) | ✅ supported (issue #278; codegens to a C array; `[0; N]` -> `{0}` zero-fill; bounds obligation on every access) |
+| Arrays in struct fields / enum payloads / parameters / return types / ghost snapshots; multi-dimensional indexing; array element reads in contracts | ❌ rejected (freestanding-local `let` bindings only in the MVP) |
 | Runtime surface: `curlee_halt`, `curlee_panic`, weak `curlee_putc`, `memset`/`memcpy`/`memcmp` | ✅ provided by `runtime/rt.c` |
 | `print`, `String`, `Vec`, `python_ffi` | ❌ rejected (hosted-only) |
 | `Phys`/`Unit` in storage positions (struct field, enum payload) or returns | ❌ rejected |
