@@ -77,7 +77,7 @@ hosted builtins**.
 | Contracts (`requires` / `ensures` / `where`) | ✅ verified before build |
 | `extern fn` (assumed contracts) | ✅ supported (see [[Verification Scope]]) |
 | `Phys<T>` + `read()`/`write()` under `unsafe` + `cap phys.mem` | ✅ supported (trusted deref, opaque reads) |
-| x86 port I/O `port_inb`/`port_outb`/`port_inw`/`port_outw`/`port_inl`/`port_outl` (constant ports, under `unsafe` + `cap phys.mem`) | ✅ supported (opaque reads, inline `in`/`out` asm) |
+| x86 port I/O `port_inb`/`port_outb`/`port_inw`/`port_outw`/`port_inl`/`port_outl` (constant or `let`-bound-base + constant-offset ports, under `unsafe` + `cap phys.mem`) | ✅ supported (opaque reads, inline `in`/`out` asm; DX-register form for runtime ports) |
 | Runtime surface: `curlee_halt`, `curlee_panic`, weak `curlee_putc`, `memset`/`memcpy`/`memcmp` | ✅ provided by `runtime/rt.c` |
 | `print`, `String`, `Vec`, `python_ffi` | ❌ rejected (hosted-only) |
 | `Phys`/`Unit` in storage positions (struct field, enum payload) or returns | ❌ rejected |

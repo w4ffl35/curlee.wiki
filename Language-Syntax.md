@@ -401,8 +401,10 @@ fn main(pm: cap phys.mem) -> Unit {
 
 Rules (mirror the `Phys<T>` gate):
 
-- The port must be a **compile-time literal** (decimal or hex, e.g. `0x3F8`). Variable/
-  dynamic port addresses are out of scope.
+- The port is a general `Int` expression: a **compile-time literal** (decimal or hex,
+  e.g. `0x3F8`), or a **`let`-bound base plus a constant offset** (e.g.
+  `io_base + 0x0E`, the virtio_net.c legacy-virtio pattern, issue #276). Non-`Int`
+  port expressions are rejected.
 - Port I/O is allowed **only inside `unsafe { ... }`** blocks and requires a
   `cap phys.mem` capability value in scope.
 - Verifier semantics are **trusted/opaque**, exactly like `Phys<T>` reads: port reads are
@@ -410,7 +412,9 @@ Rules (mirror the `Phys<T>` gate):
   model, so no out-of-bounds obligation is introduced.
 - `port_out*` values must match the builtin's unsigned width (Int literals are accepted,
   mirroring `Phys` writes).
-- Codegen emits inline `in`/`out` assembly (`asm volatile`) with the constant port embedded.
+- Codegen emits inline `in`/`out` assembly (`asm volatile`). Constant ports use an 8-bit
+  immediate where possible; runtime ports (a `let`-bound base, with or without an offset)
+  use the DX-register form (`in (%dx),%ax` / `out %ax,(%dx)`).
 
 ### 7.5.3 `extern fn`
 
